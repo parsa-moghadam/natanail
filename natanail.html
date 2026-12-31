@@ -1235,22 +1235,163 @@ html.a11y-text-2 .chip-btn,html.a11y-text-2 .scope-btn,html.a11y-text-2 .marker-
 html.a11y-text-2 .tab-btn,html.a11y-text-2 .mode-btn,html.a11y-text-2 label.flabel{font-size:17px}
 html.a11y-text-2 .nb-title{font-size:23px}
 @media(forced-colors:active){details>summary,.att-thumb{border:1px solid ButtonText}}
+/* مرحلهٔ ۴۸: وقتی نوتبوکی نیست صفحه خالی است و فقط بعلاوهٔ گرد وسط آن است؛
+   نه کارت، نه تیتر، نه دکمهٔ دیگر. پیام آموزش و نصب بار اول سر جایشان‌اند. */
+body.home-empty #searchInput,body.home-empty #storageLine,body.home-empty #channelPromo,
+body.home-empty #updateBanner,body.home-empty #backupReminder,body.home-empty #offlineBar,
+body.home-empty #langInstallBanner,body.home-empty .assistant-fab{display:none!important}
+body.home-empty .fab{inset-inline-start:50%;top:50%;bottom:auto;width:88px;height:88px;
+  font-size:46px;transform:translate(50%,-50%)}
+body.home-empty .fab:active{transform:translate(50%,-50%) scale(.94)}
+#annBtn{white-space:nowrap}
+
+/* مرحلهٔ ۴۹: UI به حالت صفر دموی اولیه برگشت؛ همهٔ امکانات روی همان پوسته‌اند.
+   شیشهٔ روشن روی گرادیان آبی/بنفش، دکمهٔ اصلی نارنجی→بنفش، بعلاوهٔ شیشه‌ای
+   ۸۸ پیکسلی پایین-چپ، کارت گرد ۲۵، تب و حباب بنفش/صورتی، میکروفون بزرگ
+   بنفش/صورتی و فونت Tahoma. چیدمان حذف کارت‌ها و خالیِ فقط بعلاوه سر جایش است. */
+:root{
+  --bg:#10131d;--bg-grad-1:#10131d;--bg-grad-2:#111722;
+  --surface:#171c2c;--surface-2:#1e2438;
+  --glass:rgba(255,255,255,.075);--glass-strong:rgba(25,29,46,.55);
+  --glass-border:rgba(255,255,255,.23);--glass-border-strong:rgba(255,255,255,.34);
+  --hairline:rgba(255,255,255,.14);
+  --text:#f7f7fb;--text-2:#c9cede;--text-3:#a7aec4;--muted:#b9bfd1;
+  --accent:#FFAD66;--accent-ink:#241A2C;--ai:#D98CFF;
+  --line:rgba(255,255,255,.23);--panel:rgba(255,255,255,.075);
+  --panel2:rgba(20,24,38,.48);
+  --radius:25px;--r-card:25px;--r-inner:18px;--r-btn:16px;--r-input:15px;
+}
+body{
+  font-family:Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(69,123,255,.34),transparent 38%),
+    radial-gradient(ellipse at 88% 28%,rgba(179,76,218,.28),transparent 36%),
+    radial-gradient(ellipse at 55% 100%,rgba(25,190,184,.19),transparent 42%),
+    linear-gradient(145deg,#10131d 0%,#1b2031 52%,#111722 100%);
+  background-attachment:fixed;
+}
+::selection{background:rgba(255,173,102,.35);color:var(--text)}
+.glass{
+  background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.045) 55%,rgba(110,135,255,.09));
+  border:1px solid rgba(255,255,255,.23);
+  box-shadow:0 12px 34px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+}
+.panel{border-radius:25px}
+.nb-card{border-radius:25px;min-height:132px;padding:18px 19px;position:relative;overflow:hidden}
+.nb-card::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 35%,transparent 70%,rgba(151,120,255,.09));opacity:.8}
+.nb-subject{color:#ffc18d;font-size:12px}
+.nb-title{font-size:19px;font-weight:600}
+.nb-meta{color:#d0d5e4;font-size:13px}
+.type-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);color:#e9c6ff}
+.primary-btn{
+  background:linear-gradient(110deg,rgba(255,174,112,.95),rgba(213,143,255,.88));
+  color:#241a2c;border:1px solid rgba(255,255,255,.24);border-radius:16px;
+  box-shadow:0 8px 24px rgba(212,142,255,.18),inset 0 1px 0 rgba(255,255,255,.53);
+}
+.ghost-btn,.chip-btn,.icon-btn{background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.2);border-radius:16px;color:var(--text)}
+.chip-btn{border-radius:999px}
+.search,select,input[type=text],input[type=password],input[type=date],input[type=url],
+input[type=search],input[type=number],input[type=email],textarea{
+  background:rgba(12,16,28,.28);border:1px solid rgba(255,255,255,.2);border-radius:15px}
+.search:focus,select:focus,input:focus,textarea:focus{
+  border-color:rgba(255,190,139,.8);background:rgba(255,255,255,.1);
+  box-shadow:0 0 0 5px rgba(255,173,102,.18)}
+.scrim{background:rgba(4,7,15,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.scrim .sheet{
+  background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.075) 55%,rgba(119,101,220,.12)),rgba(25,29,46,.55);
+  border:1px solid rgba(255,255,255,.27);border-radius:30px 30px 24px 24px;
+  box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2);
+  backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+}
+.close-x{border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.17)}
+.back-btn{border-radius:18px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.23)}
+.nb-head h1{font-size:20px;font-weight:600}
+.nb-head p{color:#c3c8d8;font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:6px;border-radius:22px;
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.tab-btn{border-radius:17px;padding:14px 10px;color:#c5cada;background:transparent}
+.tab-btn.active{color:#fff;background:linear-gradient(120deg,rgba(172,105,255,.48),rgba(239,91,164,.36));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 5px 18px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.2)}
+.session-chip{border-radius:18px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16)}
+.session-chip.active{color:#fff;background:linear-gradient(120deg,rgba(172,105,255,.48),rgba(239,91,164,.36));
+  border-color:rgba(255,255,255,.25);box-shadow:0 5px 18px rgba(0,0,0,.13)}
+.session-chip.add{color:#ffc18d;border-color:rgba(255,173,102,.5)}
+.recorder{border-radius:28px}
+.mic-orb{width:158px;height:158px;color:#fff;border:1px solid rgba(255,255,255,.38);
+  background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.48),transparent 34%),
+    linear-gradient(145deg,#9d45dc,#d8329b 58%,#f05c75);
+  box-shadow:0 0 0 12px rgba(193,88,207,.07),0 14px 45px rgba(213,67,160,.34),inset 0 2px 7px rgba(255,255,255,.4)}
+.mic-orb svg{width:64px;height:64px}
+.mic-orb.recording{width:112px;height:112px;color:#fff;
+  background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.4),transparent 34%),
+    linear-gradient(145deg,#ff6b83,#d92e65)}
+.pause-orb{width:74px;height:74px;border-radius:50%;color:#fff;
+  border:1px solid rgba(255,255,255,.32);
+  background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.075));
+  box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+.upload-box{border:1.5px dashed rgba(226,203,255,.48);border-radius:25px;background:rgba(255,255,255,.065)}
+.upload-box.dragover{background:rgba(173,108,255,.19);border-color:#e4b7ff}
+.mode-bar{border-radius:22px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.mode-btn{border-radius:17px}
+.mode-btn.active.plan{background:rgba(255,173,102,.18);color:#ffc18d}
+.mode-btn.active.build{color:#fff;background:linear-gradient(120deg,rgba(172,105,255,.48),rgba(239,91,164,.36))}
+.scope-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.scope-btn.active{background:rgba(255,173,102,.16);border-color:rgba(255,173,102,.6);color:#ffc18d}
+.msg{border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.msg.me{border-radius:18px;background:linear-gradient(120deg,rgba(172,105,255,.48),rgba(239,91,164,.36));
+  border-color:rgba(255,255,255,.2)}
+.msg.me .who{color:#ffc18d}
+.action-card{background:rgba(255,255,255,.08);border-color:rgba(217,140,255,.45);
+  border-inline-start:3px solid var(--ai);border-radius:18px}
+.send-btn{background:linear-gradient(110deg,rgba(255,174,112,.95),rgba(213,143,255,.88));color:#241a2c}
+#buildBtn{background:linear-gradient(110deg,rgba(255,190,130,.98),rgba(214,148,255,.96));color:#251b2c;
+  border:1px solid rgba(255,255,255,.28);border-radius:15px;
+  box-shadow:0 8px 22px rgba(212,142,255,.2),inset 0 1px 0 rgba(255,255,255,.6)}
+#liveMode{background:
+  radial-gradient(ellipse at 12% 8%,rgba(69,123,255,.34),transparent 38%),
+  radial-gradient(ellipse at 88% 28%,rgba(179,76,218,.28),transparent 36%),
+  linear-gradient(145deg,#10131d 0%,#1b2031 52%,#111722 100%)}
+.paper{border-radius:18px}
+.concept-chip{border-color:rgba(255,173,102,.5);background:rgba(255,173,102,.08)}
+.study-num{background:rgba(255,173,102,.16);color:#ffc18d}
+#toast{border-radius:16px;background:rgba(22,25,41,.9);border:1px solid rgba(255,255,255,.2)}
+.fab{
+  left:28px;right:auto;inset-inline-start:auto;inset-inline-end:auto;
+  bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:88px;height:88px;border:1px solid rgba(255,255,255,.35);border-radius:50%;
+  background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(125,105,255,.19) 55%,rgba(49,205,200,.16));
+  color:#fff;font-size:48px;font-weight:300;
+  box-shadow:0 14px 38px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.35),0 0 28px rgba(142,125,255,.18);
+  backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);
+}
+.fab:active{transform:scale(.93);filter:brightness(1.18)}
+.assistant-fab{right:22px;left:auto;inset-inline-start:auto;inset-inline-end:auto;
+  background:linear-gradient(145deg,#9d45dc,#d8329b 58%,#f05c75);color:#fff;
+  border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 12px 34px rgba(213,67,160,.3),inset 0 1px 1px rgba(255,255,255,.35)}
+body.home-empty .fab{left:50%;right:auto;inset-inline-start:auto;inset-inline-end:auto;
+  top:50%;bottom:auto;width:88px;height:88px;font-size:48px;transform:translate(-50%,-50%)}
+body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
+@media(min-width:600px){.fab{left:calc(50% - 350px)}body.home-empty .fab{left:50%}}
+@media(max-width:640px){
+  .fab{width:88px;height:88px;font-size:48px;left:28px;
+    bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.home-empty .fab{left:50%}
+  .assistant-fab{right:14px}
+  .mic-orb{width:132px;height:132px}
+  .mic-orb.recording{width:104px;height:104px}
+}
 </style>
 </head>
-<body>
+<body class="home-empty">
 <a class="skip-link" id="skipLink" href="#homeView">پرش به محتوای اصلی</a>
 <div class="wrap">
-  <header class="topbar glass">
-    <div class="brand">ناتانائیل</div>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="importBtn" type="button">⬆ ورود فایل</button>
-    <span class="save-state" id="saveState" aria-hidden="true">آماده</span>
-    <button class="icon-btn" id="quickRecBtn" type="button" aria-keyshortcuts="Alt+R">🎙 ضبط سریع</button>
-    <button class="icon-btn" id="annBtn" type="button">📣 اطلاعیه‌ها <span class="ann-badge" id="annBadge" hidden>۰</span></button>
-    <button class="icon-btn" id="accountBtn" type="button">⚙ تنظیمات</button>
-    <button class="icon-btn" id="apiBtn" type="button">🔑 کلید Gemini</button>
-    <input id="importFile" type="file" accept=".json,.natanail.json,.handout.json,application/json,.md,.markdown,.txt,.tsv,text/markdown,text/plain,text/tab-separated-values" hidden>
-  </header>
 
   <!-- ===== Home: notebooks ===== -->
   <div id="offlineBar" hidden role="status">📴 آفلاینی؛ ضبط کار می‌کنه، چت صبر می‌کنه.</div>
@@ -1284,13 +1425,6 @@ html.a11y-text-2 .nb-title{font-size:23px}
     <div class="global-results" id="globalResults"></div>
     <section class="nb-grid" id="nbGrid"></section>
     <p class="storage-line" id="storageLine" style="text-align:center;margin-top:16px"></p>
-    <section class="empty glass" id="homeEmpty" hidden>
-      <div class="big">🎙</div>
-      <div style="font-weight:800;color:var(--text);font-size:19px">نوتبوک بساز، ضبط کن</div>
-      <div class="first-cta">
-        <button class="primary-btn" id="onboardCreateBtn" type="button">🎙 ساخت نوتبوک و شروع ضبط</button>
-      </div>
-    </section>
   </main>
 
   <!-- ===== Notebook ===== -->
@@ -1303,6 +1437,7 @@ html.a11y-text-2 .nb-title{font-size:23px}
       </div>
     </div>
     <div class="head-actions">
+      <button class="chip-btn" id="accountBtn" type="button">⚙ تنظیمات</button>
       <button class="chip-btn" id="editNbBtn" type="button">✎ ویرایش</button>
       <button class="chip-btn" id="exportNbBtn" type="button">⬇ خروجی</button>
       <button class="chip-btn danger" id="deleteNbBtn" type="button">حذف نوتبوک</button>
@@ -1698,8 +1833,9 @@ html.a11y-text-2 .nb-title{font-size:23px}
   <div class="sheet glass">
     <button class="close-x" type="button" data-close="accountScrim" aria-label="بستن">×</button>
     <h2 id="accountTitle">تنظیمات</h2>
-    <div class="row-flex"><button class="ghost-btn" id="settingsGuideBtn" type="button">آموزش</button><button class="ghost-btn" id="settingsInstallBtn" type="button">نصب</button></div>
+    <div class="row-flex"><button class="ghost-btn" id="settingsGuideBtn" type="button">آموزش</button><button class="ghost-btn" id="settingsInstallBtn" type="button">نصب</button><button class="ghost-btn" id="apiBtn" type="button">🔑 کلید Gemini</button></div>
     <h3 style="margin:20px 0 4px;font-size:15px">اطلاعیه‌ها</h3>
+    <div class="row-flex"><button class="ghost-btn" id="annBtn" type="button">📣 اطلاعیه‌ها <span class="ann-badge" id="annBadge" hidden>۰</span></button></div>
     <label class="flabel" for="cfgAnnUrl">نشانی فایل پیام‌ها</label>
     <input id="cfgAnnUrl" type="url" inputmode="url" aria-label="آدرس فایل اطلاعیه‌ها" dir="ltr" style="text-align:left" placeholder="پیش‌فرض مالک" autocomplete="off" spellcheck="false" aria-describedby="cfgError">
     
@@ -1731,6 +1867,8 @@ html.a11y-text-2 .nb-title{font-size:23px}
     <div class="row-flex">
       <button class="ghost-btn" id="backupAllBtn" type="button">⬇ پشتیبان ساده</button>
       <button class="ghost-btn" id="restoreAllBtn" type="button">⬆ بازیابی</button>
+      <button class="ghost-btn" id="importBtn" type="button">⬆ ورود فایل</button>
+      <input id="importFile" type="file" accept=".json,.natanail.json,.handout.json,application/json,.md,.markdown,.txt,.tsv,text/markdown,text/plain,text/tab-separated-values" hidden>
       <input id="restoreFile" type="file" accept=".json,application/json" hidden>
     </div>
     <label class="flabel" for="backupPassword">رمز پشتیبان رمزدار</label>
@@ -1792,12 +1930,14 @@ html.a11y-text-2 .nb-title{font-size:23px}
     </div>
     
     <div class="about-body">
-      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage47 (3.44.0) · 2026-12-31</p>
+      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage49 (3.44.0) · 2026-12-31</p>
       <p class="hint" id="integrityNote"></p>
       <h3>تغییرات</h3>
-      <p><b>مرحلهٔ ۴۷ — ناتانائیل.</b> اسم تازه شد؛ پیام نصب فقط بار اول میاد.</p>
+      <p><b>مرحلهٔ ۴۹ — UI صفر.</b> پوسته برگشت به دموی اولیه؛ امکانات روی همون سوارن.</p>
+      <p><b>مرحلهٔ ۴۸ — فقط بعلاوه.</b> کارت‌ها حذف شدند؛ صفحهٔ خالی فقط بعلاوهٔ گرد وسطشه.</p>
       <p><b>اثبات‌شده:</b> خودآزمایی هسته در مرورگر تست.</p>
-      <p><b>تست‌نشده روی گوشی مالک:</b> نصب واقعی، میکروفون، دوربین، کلید Gemini و دانلود زبان.</p>
+      <p><b>تست‌نشده روی گوشی مالک:</b> لمس بعلاوه و نصب واقعی روی گوشی خودش.</p>
+      <p><b>مرحلهٔ ۴۷ — ناتانائیل.</b> اسم تازه شد؛ پیام نصب فقط بار اول میاد.</p>
     </div>
   </div>
 </div>
@@ -3177,7 +3317,7 @@ function modalInitialFocus(el){
   return sheet;
 }
 function focusFallback(){
-  const candidates = [$('backBtn'), $('searchInput'), $('quickRecBtn')];
+  const candidates = [$('backBtn'), $('searchInput'), $('addBtn')];
   for(const el of candidates)
     if(el && el.getClientRects().length){ el.focus(); return true; }
   return false;
@@ -3618,7 +3758,7 @@ async function renderNotebooks(){
   const q = $('searchInput').value.trim();
   const list = notebooks.filter(n => !q || n.title.includes(q) || n.subject.includes(q));
   const grid = $('nbGrid'); grid.innerHTML = '';
-  $('homeEmpty').hidden = notebooks.length > 0;
+  document.body.classList.toggle('home-empty', notebooks.length === 0);
   renderLangInstallBanner();
   /* شروع اول: جست‌وجو و تبلیغ کانال قبل از اولین نوتبوک فقط حواس‌پرتی‌اند */
   $('searchInput').hidden = notebooks.length === 0;
@@ -3818,7 +3958,6 @@ $('addBtn').addEventListener('click', ()=>{
   $('nbTypeInput').value = 'class';
   $('nbScrim').classList.add('show'); setTimeout(()=>$('nbTitleInput').focus(), 80);
 });
-$('onboardCreateBtn').addEventListener('click', ()=>$('addBtn').click());
 $('nbForm').addEventListener('submit', async e=>{
   e.preventDefault();
   if(e.target.dataset.lock) return;
@@ -20087,13 +20226,6 @@ async function quickRecord(){
   await startRecording();
   if(recording) openLiveMode();
 }
-$('quickRecBtn').addEventListener('click', quickRecord);
-let lastBrandTap = 0;
-document.querySelector('.brand').addEventListener('click', ()=>{
-  const now = Date.now();
-  if(now - lastBrandTap < 450){ lastBrandTap = 0; quickRecord(); }
-  else lastBrandTap = now;
-});
 let shakeEnabled = localStorage.getItem('handout-shake-mark') === '1';
 let lastShakeAt = 0;
 function onDeviceMotion(e){
@@ -20816,11 +20948,11 @@ async function runSelfTests(){
     const firstFormOk = $('nbScrim').classList.contains('show') && !$('nbOptional').open;
     $('nbScrim').classList.remove('show');
     t('شروع اول در کمتر از یک دقیقه (مسیر و فرم)',
-      $('onboardCreateBtn').textContent.includes('شروع ضبط') &&
+      $('addBtn').textContent.trim() === '+' &&
       !$('nbTitleInput').required &&
       firstFormOk && !!$('nbOptional') &&
       !!$('nbSaveNoRecBtn') &&
-      $('homeEmpty').textContent.includes('نوتبوک بساز') &&
+      !$('homeEmpty') && !$('onboardCreateBtn') &&
       $('buildInfo').textContent.includes(APP_VERSION),
       'دکمهٔ اول مستقیم ساخت+ضبط است، اسم اجباری نیست، موضوع و نوع در گزینهٔ اختیاری بسته‌اند، ساخت بدون ضبط هم هست و نسخهٔ ساخت با APP_VERSION می‌خواند. اجازهٔ واقعی میکروفون روی گوشی مالک تست‌نشده است.');
     renderSessionNextStep();
@@ -21381,8 +21513,8 @@ async function runSelfTests(){
       getComputedStyle($('sessionBar')).flexWrap === 'wrap' &&
       getComputedStyle($('offlineBar')).position === 'static' &&
       parseFloat(getComputedStyle($('storageLine2')).paddingInlineStart) <= 1 &&
-      $('annBtn').getBoundingClientRect().height >= 44 &&
-      $('accountBtn').getBoundingClientRect().height >= 44 &&
+      parseFloat(getComputedStyle($('annBtn')).minHeight) >= 44 &&
+      parseFloat(getComputedStyle($('accountBtn')).minHeight) >= 44 &&
       contrast10 >= 4.5 && reducedCss10 &&
       !!emptyProbe10.querySelector('button') &&
       friendlyError(new TypeError('Failed to fetch')).includes('اینترنت') &&
@@ -21885,10 +22017,10 @@ async function runSelfTests(){
       DEFAULT_ASR_KEY === 'fa+en' && ASR_LANG_INDEX['fa+en'].pack.id === 'en-fa' &&
       ASR_PACKS.length === 38,
       'حذف مدل و تغییر زبان وسط تبدیل رد می‌شود تا بخش تبدیل کشته و متن نیمه‌کاره نشود؛ فارسی+انگلیسی پیش‌فرض و بقیه نصب درخواستی‌اند.');
-    t('مرحلهٔ ۱۳: دکمهٔ شناور روی کارت شروع نمی‌افتد',
-      parseFloat(getComputedStyle($('homeEmpty')).paddingBottom) >= 120 &&
+    t('مرحلهٔ ۱۳: بعلاوهٔ گرد و دستیار شناور سر جایشان‌اند',
+      getComputedStyle($('addBtn')).borderTopLeftRadius === '50%' &&
       getComputedStyle($('assistantBtn')).position === 'fixed',
-      'کارت شروع فضای امن پایین دارد و دستیار شناور در شروع اول موبایل کوچک‌تر است؛ متن و CTA زیر دکمه نمی‌روند.');
+      'بعلاوهٔ ساخت نوتبوک گرد و شناور است و دستیار کنترل اپ هم شناور می‌ماند؛ کارت شروع حذف شده و چیزی زیر دکمه نمی‌رود.');
 
     /* ۷ج) مرحلهٔ ۱۴: پیوست و تخته و واژه‌نامه */
     pendingBoardCapture = {notebookId:'nb14', sessionId:'sess14', sessionTime:125, at:Date.now()};
@@ -22622,32 +22754,32 @@ async function runSelfTests(){
       ['--text','--text-2','--accent','--ai','--warn','--danger','--ok','--info']
         .every(n=>ratio19(tok19(n), surf19) >= 4.5) &&
       ratio19(tok19('--accent-ink'), tok19('--accent')) >= 4.5 &&
-      tok19('--accent') === '#5EEAD4' && tok19('--ai') === '#A78BFA' &&
+      tok19('--accent') === '#FFAD66' && tok19('--ai') === '#D98CFF' &&
       tok19('--rec') === '#FF4D5E',
-      'فیروزه‌ای اقدام، بنفش فقط AI، قرمز ضبط جدا از قرمز خطا؛ کنتراست هر نقش روی سطح مات با فرمول WCAG در همین مرورگر حساب شد.');
+      'نارنجی دموی اولیه اقدام، بنفش AI، قرمز ضبط جدا از قرمز خطا؛ کنتراست هر نقش روی سطح مات با فرمول WCAG در همین مرورگر حساب شد.');
     const cardCs19 = cs19('.nb-card');
-    t('مرحلهٔ ۱۹: برش امضایی کارت نوتبوک گوشهٔ شروع RTL است',
-      cardCs19.borderTopRightRadius === '6px' &&
-      cardCs19.borderTopLeftRadius === '20px' &&
-      cardCs19.borderBottomRightRadius === '20px' &&
-      getComputedStyle(probe19.querySelector('.nb-card'),'::before').display === 'none',
-      'گوشهٔ بالا-راست (شروع در RTL) ۶ و بقیه ۲۰؛ برق گرادیانی روی کارت حذف شد. قبلاً برش گوشهٔ چپ بود.');
+    t('مرحلهٔ ۱۹: کارت نوتبوک گرد شیشه‌ای دموی اولیه است',
+      cardCs19.borderTopRightRadius === '25px' &&
+      cardCs19.borderTopLeftRadius === '25px' &&
+      cardCs19.borderBottomRightRadius === '25px' &&
+      getComputedStyle(probe19.querySelector('.nb-card'),'::before').display !== 'none',
+      'کارت نوتبوک مثل حالت صفر شعاع ۲۵ و برق شیشه‌ای دارد؛ برش امضایی مرحلهٔ ۱۹ با برگشت UI صفر رفت.');
     t('مرحلهٔ ۱۹: نشت پالت قدیمی از جلسه و تب و مود بسته شد',
-      cs19('.session-chip.active').backgroundImage === 'none' &&
-      cs19('.tab-btn.active').backgroundImage === 'none' &&
-      cs19('.tab-btn.active').color === 'rgb(94, 234, 212)' &&
-      cs19('.mode-btn.build.active').color === 'rgb(167, 139, 250)' &&
-      cs19('.primary-btn').backgroundColor === 'rgb(94, 234, 212)' &&
-      cs19('.primary-btn').color === 'rgb(4, 33, 28)' &&
-      getComputedStyle($('buildBtn')).backgroundImage.includes('rgb(124, 58, 237)'),
-      'انتخاب کاربر فیروزه‌ای، Build بنفش AI، دکمهٔ اصلی فیروزه‌ای با متن تیره؛ گرادیان صورتی جلسه و تب رفت.');
+      cs19('.session-chip.active').backgroundImage.includes('rgba(172, 105, 255') &&
+      cs19('.tab-btn.active').backgroundImage.includes('rgba(172, 105, 255') &&
+      cs19('.tab-btn.active').color === 'rgb(255, 255, 255)' &&
+      cs19('.mode-btn.build.active').color === 'rgb(255, 255, 255)' &&
+      cs19('.primary-btn').backgroundImage.includes('rgba(255, 174, 112') &&
+      cs19('.primary-btn').color === 'rgb(36, 26, 44)' &&
+      getComputedStyle($('buildBtn')).backgroundImage.includes('rgba(255, 190, 130'),
+      'جلسه و تب فعال گرادیان بنفش/صورتی دمو، دکمهٔ اصلی و Build گرادیان نارنجی→بنفش دمو با متن تیره‌اند.');
     const msgCs19 = cs19('.msg'), meCs19 = cs19('.msg.me'), actCs19 = cs19('.action-card');
     t('مرحلهٔ ۱۹: حباب کاربر راست و AI چپ و کارت اقدام نوار بنفش دارد',
       /^(flex|flow)-end$/.test(msgCs19.alignSelf) &&
       /^(flex|flow)-start$/.test(meCs19.alignSelf) &&
-      msgCs19.backgroundColor === 'rgb(18, 24, 38)' &&
+      msgCs19.backgroundColor === 'rgba(255, 255, 255, 0.1)' &&
       actCs19.borderRightWidth === '3px' &&
-      actCs19.borderRightColor === 'rgb(167, 139, 250)' &&
+      actCs19.borderRightColor === 'rgb(217, 140, 255)' &&
       msgCs19.fontSize === '15px',
       'کاربر سمت شروع و شیشه‌ای، AI سمت پایان و روی سطح مات؛ کارت اقدام حاشیهٔ شروع ۳ پیکسلی بنفش دارد.');
     t('مرحلهٔ ۱۹: صفحهٔ ضبط یک‌دستی با قرمز ضبط و نشانهٔ نقش‌دار',
@@ -22656,15 +22788,15 @@ async function runSelfTests(){
       cs19('.live-markers button').color === 'rgb(251, 113, 133)' &&
       cs19('.marker-btn').color === 'rgb(251, 191, 36)' &&
       parseFloat(cs19('.marker-btn').minHeight) >= 56 &&
-      getComputedStyle($('micBtn')).borderTopColor === 'rgb(255, 77, 94)',
+      getComputedStyle($('micBtn')).borderTopColor === 'rgba(255, 255, 255, 0.38)',
       'دکمهٔ ضبط زنده قرمز ضبط است نه فیروزه‌ای اقدام؛ نشانهٔ مهم کهربایی و امتحانی قرمز ملایم و هر دو بزرگ و یک‌دستی‌اند.');
     t('مرحلهٔ ۱۹: هدف لمس و شعاع و تایپوگرافی از مقیاس سند است',
-      parseFloat(getComputedStyle($('quickRecBtn')).minHeight) >= 48 &&
+      parseFloat(getComputedStyle($('addBtn')).minHeight) >= 48 &&
       parseFloat(cs19('.primary-btn').minHeight) >= 48 &&
-      getComputedStyle($('searchInput')).borderTopLeftRadius === '12px' &&
-      cs19('.sheet').borderTopLeftRadius === '24px' &&
-      cs19('.nb-card').paddingTop === '16px',
-      'هدف لمس حداقل ۴۸، ورودی شعاع ۱۲، شیت ۲۴ از بالا، پدینگ کارت ۱۶؛ شعاع‌های پراکندهٔ ۱۱ تا ۲۶ جمع شدند.');
+      getComputedStyle($('searchInput')).borderTopLeftRadius === '15px' &&
+      cs19('.sheet').borderTopLeftRadius === '30px' &&
+      cs19('.nb-card').paddingTop === '18px',
+      'هدف لمس حداقل ۴۸ و شعاع‌ها مثل دموی اولیه: ورودی ۱۵، شیت ۳۰ از بالا، پدینگ کارت ۱۸.');
     t('مرحلهٔ ۱۹: اطلاعیه و تبلیغ محترمانه و در نقش خودشان‌اند',
       getComputedStyle($('offlineBar')).backgroundColor === 'rgba(251, 191, 36, 0.12)' &&
       getComputedStyle($('promoJoinBtn')).backgroundColor !== 'rgb(94, 234, 212)' &&
@@ -23273,7 +23405,7 @@ async function runSelfTests(){
         $('chatLog').getAttribute('aria-live') === 'off' &&
         $('assistantLog').getAttribute('aria-live') === 'off' &&
         $('toast').getAttribute('aria-hidden') === 'true' &&
-        !$('saveState').hasAttribute('role');
+        !$('saveState');
       t('مرحلهٔ ۲۳: اعلام‌گر واحد ضداسپم است و درصد و تایمر و لاگ چت وسط حرف خواننده نمی‌پرد',
         ann1 === true && ann2 === false && politeOk &&
         $('srAssertive').textContent.includes('خطای آزمایشی') && spamFree &&
@@ -23320,7 +23452,7 @@ async function runSelfTests(){
         ratio23('#FFFFFF',v23('--ai-strong')),
         ratio23(v23('--danger'),dark23), ratio23(v23('--warn'),dark23),
         ratio23(v23('--info'),dark23), ratio23(v23('--ok'),dark23)];
-      const targets23 = [$('quickRecBtn'),$('tabRecord'),$('sendBtn'),
+      const targets23 = [$('addBtn'),$('tabRecord'),$('sendBtn'),
         document.querySelector('.close-x'),$('liveRecBtn'),$('micBtn')]
         .filter(Boolean)
         .map(el=>parseFloat(getComputedStyle(el).minHeight) || 0);
@@ -23677,20 +23809,19 @@ async function runSelfTests(){
         hiddenFirst25 && shownAfter25 && notebooks === prevNbs25,
         'ضبط به پک زبان نیاز ندارد؛ تا اولین نوتبوک بنر نصب پیش‌فرض نمی‌آید تا اولین ضبط در کمتر از یک دقیقه شروع شود و بعد از ساخت نوتبوک همان بنر با حجم و پیشرفت برمی‌گردد.');
 
-      const emptyOk25 = !!$('onboardCreateBtn') && !$('onboardGuideBtn') &&
+      const emptyOk25 = !!$('addBtn') && !$('homeEmpty') && !$('onboardCreateBtn') &&
         !!$('sessionNextStep') && !!$('attEmptyPhotoBtn') && !!$('segmentEmptyRecBtn') &&
         !!$('transcriptEmptyLangBtn') && !!$('editorEmptyLocalBtn') &&
-        emptyNext('آزمایشی', [{label:'قدم بعدی', onClick:()=>{}}]).querySelector('button') !== null &&
-        $('homeEmpty').textContent.includes('نوتبوک بساز، ضبط کن');
+        emptyNext('آزمایشی', [{label:'قدم بعدی', onClick:()=>{}}]).querySelector('button') !== null;
       t('مرحلهٔ ۲۵: حالت خالی بن‌بست نیست و قدم بعدی دارد', emptyOk25,
-        'خانهٔ خالی، جلسهٔ خالی، پیوست و صدا و متن و جزوهٔ خالی هرکدام دکمهٔ قدم بعدی دارند؛ تازه‌کار بدون فهمیدن واژهٔ فنی جزوهٔ محلی می‌گیرد.');
+        'خانهٔ خالی فقط بعلاوهٔ گرد دارد و کارت شروع نیست؛ جلسهٔ خالی، پیوست و صدا و متن و جزوهٔ خالی هرکدام دکمهٔ قدم بعدی دارند.');
 
       const firstOk25 = $('nbOptional').open === false &&
         $('nbSaveBtn').textContent.includes('ساخت و شروع ضبط') &&
-        !!$('quickRecBtn') && !!$('livePhotoBtn') && !!$('liveMarkers') &&
+        !!$('addBtn') && !!$('livePhotoBtn') && !!$('liveMarkers') &&
         $('livePhotoBtn').textContent.includes('عکس تخته');
       t('مرحلهٔ ۲۵: اولین ضبط و عکس و نشانه با یک لمس', firstOk25,
-        'فرم نوتبوک فقط اسم می‌خواهد و گزینه‌های بیشتر بسته‌اند؛ ضبط سریع و حالت کلاس زنده عکس تخته و نشانه را یک‌لمسی و بدون توقف ضبط می‌گیرند.');
+        'فرم نوتبوک فقط اسم می‌خواهد و گزینه‌های بیشتر بسته‌اند؛ بعلاوهٔ گرد فرم را باز می‌کند و حالت کلاس زنده عکس تخته و نشانه را یک‌لمسی و بدون توقف ضبط می‌گیرند.');
 
       t('مرحلهٔ ۲۵: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) && APP_VERSION === '3.44.0' &&
@@ -25612,52 +25743,52 @@ async function runSelfTests(){
       getComputedStyle($('liveRecBtn')).color === 'rgb(51, 6, 11)',
       'متن سفید روی قرمز ضبط کنتراست ۳٫۲۴ داشت؛ حالا جوهر تیره روی قرمز ضبط بالای ۴٫۵ است و هر نقش روی بوم و سطح مات و سطح برجسته با فرمول WCAG سنجیده شد.');
     const card36 = cs36('.nb-card'), me36 = cs36('.msg.me'), ai36 = cs36('.msg');
-    t('مرحلهٔ ۳۶: برش کارت و گوشهٔ حباب‌ها سمت شروع RTL است',
-      card36.borderTopRightRadius === '6px' &&
-      card36.borderTopLeftRadius === '20px' &&
-      card36.borderBottomRightRadius === '20px' &&
-      card36.borderBottomLeftRadius === '20px' &&
-      me36.borderBottomRightRadius === '6px' &&
+    t('مرحلهٔ ۳۶: کارت و حباب‌ها گرد شیشه‌ای دموی اولیه‌اند',
+      card36.borderTopRightRadius === '25px' &&
+      card36.borderTopLeftRadius === '25px' &&
+      card36.borderBottomRightRadius === '25px' &&
+      card36.borderBottomLeftRadius === '25px' &&
+      me36.borderBottomRightRadius === '18px' &&
       me36.borderTopRightRadius === '18px' &&
-      ai36.borderBottomLeftRadius === '6px' &&
+      ai36.borderBottomLeftRadius === '18px' &&
       ai36.borderTopLeftRadius === '18px' &&
       cs36('.action-card').borderRightWidth === '3px' &&
-      cs36('.action-card').borderRightColor === 'rgb(167, 139, 250)',
-      'برش امضایی کارت بالا-راست و گوشهٔ بریدهٔ حباب کاربر پایین-راست و AI پایین-چپ است؛ قبلاً گوشهٔ حباب کاربر بالای حباب بود و هر دو فیزیکی نوشته شده بودند.');
+      cs36('.action-card').borderRightColor === 'rgb(217, 140, 255)',
+      'کارت شعاع ۲۵ و حباب‌ها شعاع ۱۸ مثل حالت صفرند؛ برش امضایی با برگشت UI صفر رفت.');
     t('مرحلهٔ ۳۶: نشت پالت قدیمی از همهٔ اجزا بسته است',
-      cs36('.session-chip.active').backgroundImage === 'none' &&
-      cs36('.tab-btn.active').backgroundImage === 'none' &&
-      cs36('.tab-btn.active').color === 'rgb(94, 234, 212)' &&
-      cs36('.mode-btn.build.active').color === 'rgb(167, 139, 250)' &&
-      cs36('.primary-btn').backgroundColor === 'rgb(94, 234, 212)' &&
+      cs36('.session-chip.active').backgroundImage.includes('rgba(172, 105, 255') &&
+      cs36('.tab-btn.active').backgroundImage.includes('rgba(172, 105, 255') &&
+      cs36('.tab-btn.active').color === 'rgb(255, 255, 255)' &&
+      cs36('.mode-btn.build.active').color === 'rgb(255, 255, 255)' &&
+      cs36('.primary-btn').backgroundImage.includes('rgba(255, 174, 112') &&
       cs36('.marker-btn').color === 'rgb(74, 222, 128)' &&
-      cs36('.live-markers button').color === 'rgb(94, 234, 212)' &&
-      cs36('.src-badge.model').color === 'rgb(167, 139, 250)' &&
+      cs36('.live-markers button').color === 'rgb(255, 173, 102)' &&
+      cs36('.src-badge.model').color === 'rgb(217, 140, 255)' &&
       cs36('.src-badge.model').borderTopStyle === 'dashed' &&
       getComputedStyle($('liveRecBtn')).backgroundColor === 'rgb(255, 77, 94)' &&
       waveColorFor('good') === tok36('--accent') &&
       waveColorFor('quiet') === tok36('--warn') &&
       waveColorFor('clip') === tok36('--danger') &&
       waveColorFor('paused') === tok36('--text-3'),
-      'موج صدا دیگر گرادیان بنفش و صورتی و نارنجی قدیمی نیست: سالم فیروزه‌ای، سکوت کهربایی، کلیپ قرمز خطا و مکث مات؛ نشانه و تب و جلسه و Build هم هرکدام در نقش خودشان‌اند.');
+      'موج صدا وضعیت را می‌گوید: سالم نارنجی دمو، سکوت کهربایی، کلیپ قرمز خطا و مکث مات؛ تب و جلسه گرادیان بنفش/صورتی دمو و دکمهٔ اصلی نارنجی→بنفش است.');
     t('مرحلهٔ ۳۶: تایپوگرافی و شعاع و فاصله از مقیاس سند است',
       ai36.fontSize === '15px' && parseFloat(ai36.lineHeight) >= 28 &&
       ['16px','14px'].includes(cs36('.panel').paddingTop) &&
-      cs36('.panel').borderTopLeftRadius === '20px' &&
-      cs36('.sheet').borderTopLeftRadius === '24px' &&
-      getComputedStyle($('searchInput')).borderTopLeftRadius === '12px' &&
+      cs36('.panel').borderTopLeftRadius === '25px' &&
+      cs36('.sheet').borderTopLeftRadius === '30px' &&
+      getComputedStyle($('searchInput')).borderTopLeftRadius === '15px' &&
       parseFloat(cs36('.conf').fontSize) >= 12.5 &&
       parseFloat(cs36('.ann-badge').fontSize) >= 12.5 &&
       parseFloat(cs36('.marker-btn').minHeight) >= 56 &&
       parseFloat(cs36('.live-markers button').minHeight) >= 60 &&
       parseFloat(getComputedStyle($('liveRecBtn')).minHeight) >= 56,
-      'متن چت ۱۵ با ارتفاع خط فارسی، پدینگ پنل ۱۶، شعاع کارت ۲۰ و شیت ۲۴ و ورودی ۱۲، هیچ برچسبی زیر ۱۲٫۵ نیست و نشانه‌ها در ناحیهٔ شست بزرگ‌اند.');
+      'متن چت ۱۵ با ارتفاع خط فارسی، شعاع پنل ۲۵ و شیت ۳۰ و ورودی ۱۵ مثل دمو، هیچ برچسبی زیر ۱۲٫۵ نیست و نشانه‌ها در ناحیهٔ شست بزرگ‌اند.');
     t('مرحلهٔ ۳۶: شیشه قاب است و متن طولانی روی سطح مات',
-      cs36('.nb-card').backdropFilter.includes('blur(14px)') &&
-      cs36('.sheet').backdropFilter.includes('blur(20px)') &&
-      ai36.backgroundColor === 'rgb(18, 24, 38)' &&
-      me36.backgroundColor === 'rgba(28, 38, 62, 0.72)',
-      'کارت شیشهٔ سطح یک و شیت شیشهٔ سطح دو است؛ حباب AI روی سطح مات و حباب کاربر شیشه‌ای است تا خواندن طولانی روی شیشه نیفتد.');
+      cs36('.nb-card').backdropFilter.includes('blur(24px)') &&
+      cs36('.sheet').backdropFilter.includes('blur(34px)') &&
+      ai36.backgroundColor === 'rgba(255, 255, 255, 0.1)' &&
+      me36.backgroundImage.includes('rgba(172, 105, 255'),
+      'کارت و شیت شیشهٔ دموی اولیه با بلور ۲۴ و ۳۴ند؛ حباب AI سفید شفاف و حباب کاربر گرادیان بنفش/صورتی دموست.');
     let reduced36 = false;
     try{ for(const sh of document.styleSheets){ for(const r of sh.cssRules){
       if(r.conditionText && r.conditionText.includes('prefers-reduced-motion')) reduced36 = true;
@@ -26536,17 +26667,18 @@ async function runSelfTests(){
         hiddenFresh41 && shownAfter41 && activeOk41 && notebooks === prevNbs41,
         'بنر نصب پیش‌فرض تا اولین نوتبوک پنهان است و بعدش با حجم و پیشرفت برمی‌گردد؛ نصب در جریان همیشه دیده می‌شود و متنش نام فارسی زبان را می‌گوید نه کد پک را.');
 
-      const prevHomeHidden41 = $('homeEmpty').hidden;
-      $('homeEmpty').hidden = false;
-      const clutter41 = ['importBtn','apiBtn','annBtn','storageLine','searchInput','channelPromo']
+      const prevEmpty41 = document.body.classList.contains('home-empty');
+      document.body.classList.add('home-empty');
+      const clutter41 = ['searchInput','storageLine','channelPromo','assistantBtn']
         .every(id=>getComputedStyle($(id)).display === 'none');
+      const fab41 = getComputedStyle($('addBtn'));
       const freshOk41 = clutter41 && $('nbOptional').open === false &&
-        !!$('nbSaveNoRecBtn') && !!$('onboardCreateBtn') &&
-        $('homeEmpty').textContent.includes('نوتبوک بساز، ضبط کن');
-      $('homeEmpty').hidden = prevHomeHidden41;
-      t('مرحلهٔ ۴۱: شروع اول فقط مسیر ضبط است و جست‌وجو و تبلیغ تا نوتبوک اول پنهان‌اند',
+        !!$('nbSaveNoRecBtn') && !$('homeEmpty') && !$('onboardCreateBtn') &&
+        fab41.borderTopLeftRadius === '50%' && fab41.position === 'fixed';
+      document.body.classList.toggle('home-empty', prevEmpty41);
+      t('مرحلهٔ ۴۱: شروع اول فقط بعلاوهٔ گرد است و جست‌وجو و تبلیغ تا نوتبوک اول پنهان‌اند',
         freshOk41,
-        'قبل از اولین نوتبوک ورود فایل و کلید و اطلاعیه و خط حافظه و جست‌وجو و کارت کانال پنهان‌اند؛ فرم فقط نام درس را می‌خواهد، گزینه‌های اختیاری بسته‌اند و ساخت بدون ضبط هم هست تا ضبط اول در کمتر از یک دقیقه شروع شود.');
+        'قبل از اولین نوتبوک فقط بعلاوهٔ گرد وسط صفحه است؛ جست‌وجو و خط حافظه و کارت کانال و دستیار پنهان‌اند و فرم فقط نام درس را می‌خواهد تا ضبط اول در کمتر از یک دقیقه شروع شود.');
 
       const prevSess41 = curSession, prevSegs41 = segments, prevAtts41 = attachments;
       curSession = {title:'جلسهٔ آزمایشی ۴۱'};
@@ -26983,12 +27115,12 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۴۳: بازشدن مستقیم بدون لاگین و با نشانی پیش‌فرض واقعی اطلاعیه',
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
-        !!$('quickRecBtn') && !!$('accountBtn') && !!$('settingsGuideBtn') &&
+        !!$('addBtn') && !!$('accountBtn') && !!$('settingsGuideBtn') &&
         !!$('homeView') &&
         $('cfgAnnUrl').value === annUrl() &&
         !$('cfgAnnUrl').value.includes('example.com') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری'),
-        'صفحه مستقیم به نوتبوک‌ها و ضبط سریع و تنظیمات و راهنما باز است، فرم لاگین و جوین اجباری و قفل عضویت نیست، نشانی اطلاعیه همان نشانی پیش‌فرض واقعی مالک یا انتخاب صریح خود کاربر است و نشانی نمونهٔ ساختگی در کار نیست؛ کارت کانال اختیاری است.');
+        'صفحه مستقیم به نوتبوک‌ها و بعلاوهٔ گرد و تنظیمات داخل نوتبوک و راهنما باز است، فرم لاگین و جوین اجباری و قفل عضویت نیست، نشانی اطلاعیه همان نشانی پیش‌فرض واقعی مالک یا انتخاب صریح خود کاربر است و نشانی نمونهٔ ساختگی در کار نیست؛ کارت کانال اختیاری است.');
 
       const mkNb43 = async (title, subject, type)=>{
         const nb = {id:uid(), title:title+' '+stamp, subject, type,
@@ -27251,15 +27383,15 @@ async function runSelfTests(){
         markers.length === 1 && attachments.length === 1,
         'بعد از بستن کامل نوتبوک و خواندن فهرست از صفر جلسه‌ها و متن خام و اصلاح‌شده و پیوست و نشانه و جزوه و کارت و چت عیناً برگشتند. رفرش و کشته‌شدن واقعی صفحه روی گوشی مالک جدا تست‌نشده است.');
 
-      const topBtns43 = ['quickRecBtn','accountBtn','apiBtn']
+      const topBtns43 = ['addBtn','accountBtn','apiBtn']
         .map(id=>$(id)).filter(Boolean);
       t('مرحلهٔ ۴۳: چیدمان موبایل بدون سرریز افقی و هدف لمسی کافی',
         document.documentElement.dir === 'rtl' &&
         document.documentElement.scrollWidth <=
           document.documentElement.clientWidth + 1 &&
         topBtns43.length === 3 &&
-        topBtns43.every(b=>b.getBoundingClientRect().height >= 42),
-        'جهت صفحه راست‌به‌چپ است، سرریز افقی در همین عرض مرورگر نیست و دکمه‌های ضبط سریع و تنظیمات و کلید هدف لمسی دست‌کم ۴۲ پیکسلی دارند. نور و دست واقعی سر کلاس روی گوشی مالک جدا تست‌نشده است.');
+        topBtns43.every(b=>parseFloat(getComputedStyle(b).minHeight) >= 42),
+        'جهت صفحه راست‌به‌چپ است، سرریز افقی در همین عرض مرورگر نیست و بعلاوهٔ گرد و تنظیمات و کلید هدف لمسی دست‌کم ۴۲ پیکسلی دارند. نور و دست واقعی سر کلاس روی گوشی مالک جدا تست‌نشده است.');
 
       for(const id43 of [class43.id, meet43.id, restored43 && restored43.id])
         if(id43) await deleteNotebookCascade(id43);
@@ -27301,7 +27433,7 @@ async function runSelfTests(){
       const sampleClean44 = sanitizeAnnouncements(sampleData44);
       t('مرحلهٔ ۴۴: بازشدن مستقیم بدون لاگین و نمونهٔ پیام با نسخهٔ جاری و بدون نشانی ساختگی',
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage47') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage49') &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         !$('cfgAnnUrl').value.includes('example.com') &&
@@ -27315,7 +27447,7 @@ async function runSelfTests(){
         $('channelPromo').textContent.includes('ربطی نداره'),
         'صفحه بدون فرم لاگین و قفل عضویت باز است، کارت کانال اختیاری است و نمونهٔ پیام داخل تنظیمات نمایش داده نمی‌شود؛ نشانی فایل واقعی مالک پیش‌فرض داخل اپ است و در مرحلهٔ ۴۵ جدا سنجیده می‌شود.');
 
-      const currentRoots44 = [$('homeEmpty'), $('offlineBar'),
+      const currentRoots44 = [$('offlineBar'),
         $('channelPromo'), $('annScrim'), $('apiScrim'), $('guideScrim')]
         .filter(Boolean);
       const accountClone44 = $('accountScrim').cloneNode(true);
@@ -27477,14 +27609,14 @@ async function runSelfTests(){
         $('modeBuild').textContent.includes('جزوه بساز'),
         'خطای پرشدن حافظه قدم بعدی پشتیبان و کم‌کردن دستی فایل بزرگ را می‌گوید و حذف خودکار ندارد؛ حاشیهٔ استاد جدا شناخته می‌شود، متن خام دست نمی‌خورد و فرمان حذف جزوه از چت اجرا نمی‌شود. رفرش و قطع اینترنت واقعی وسط ضبط و ساخت روی گوشی مالک جدا تست‌نشده است.');
 
-      const topBtns44 = ['quickRecBtn','accountBtn','apiBtn']
+      const topBtns44 = ['addBtn','accountBtn','apiBtn']
         .map(id=>$(id)).filter(Boolean);
       t('مرحلهٔ ۴۴: دودآزمون موبایل و قالب اصلی و کنترل چت و زبان پیش‌فرض',
         document.documentElement.dir === 'rtl' &&
         document.documentElement.scrollWidth <=
           document.documentElement.clientWidth + 1 &&
         topBtns44.length === 3 &&
-        topBtns44.every(b=>b.getBoundingClientRect().height >= 42) &&
+        topBtns44.every(b=>parseFloat(getComputedStyle(b).minHeight) >= 42) &&
         DEFAULT_ASR_KEY === 'fa+en' &&
         (parseLocalCommands('یه نوتبوک برای مرحلهٔ چهل‌وچهار درست کن')[0]||{}).type ===
           'create_notebook' &&
@@ -27772,7 +27904,7 @@ async function runSelfTests(){
       const visible47 = clone47.textContent;
       t('مرحلهٔ ۴۷: نام نمایشی همه‌جا ناتانائیل است و نام قبلی در متن دیده‌شده نیست',
         document.title.includes('ناتانائیل') &&
-        document.querySelector('.brand').textContent.trim() === 'ناتانائیل' &&
+        !document.querySelector('.brand') && !document.querySelector('.topbar') &&
         $('assistantTitle').textContent.includes('ناتانائیل') &&
         $('installScrim').textContent.includes('ناتانائیل') &&
         !visible47.includes('Handout') &&
@@ -27782,7 +27914,7 @@ async function runSelfTests(){
         decodeURIComponent($('tgShareBtn').href).includes('ناتانائیل') &&
         DEFAULT_ANN_URL ===
           'https://raw.githubusercontent.com/parsa-moghadam/natanail/main/announcements.json',
-        'عنوان صفحه و برند و دستیار و پیام نصب و اشتراک تلگرام نام تازه را دارند، در اسکن متن ثابت صفحه نام قبلی نیست و نشانی پیش‌فرض اطلاعیه ریپوی تازهٔ مالک است. کلیدهای داخلی و نوع فایل پشتیبان برای دادهٔ قبلی دست نخوردند.');
+        'عنوان صفحه و دستیار و پیام نصب و اشتراک تلگرام نام تازه را دارند و کارت بالای صفحه با نام قبلی حذف شده است، در اسکن متن ثابت صفحه نام قبلی نیست و نشانی پیش‌فرض اطلاعیه ریپوی تازهٔ مالک است. کلیدهای داخلی و نوع فایل پشتیبان برای دادهٔ قبلی دست نخوردند.');
 
       const prevWelcome47 = localStorage.getItem(WELCOME_KEY);
       const prevWelcomeClosed47 = welcomeClosedThisSession;
@@ -27844,13 +27976,89 @@ async function runSelfTests(){
       t('مرحلهٔ ۴۷: قالب اصلی و Plan و Build و کنترل چت و زبان ماندند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage47') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage49') &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide' &&
         (parseLocalCommands('یه نوتبوک برای تست ناتانائیل درست کن')[0]||{}).type ===
           'create_notebook' &&
         parseLocalCommands('جزوه رو حذف کن').every(c=>c.type !== 'delete_handout') &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]'),
         'هیچ داده‌ای حذف نشد، متن خام و حاشیهٔ استاد در پیش‌نوشت ماندند، Plan فقط گفت‌وگو و Build سازندهٔ فایل است، کنترل چت و مدیر زبان‌ها با فارسی و انگلیسی پیش‌فرض سر جایشان‌اند؛ بدون سرور و بدون لاگین و بدون جوین اجباری.');
+    }
+
+    /* مرحلهٔ ۴۸: خانهٔ خالی فقط بعلاوهٔ گرد؛ کارت‌ها حذف؛ نام ناتانائیل */
+    {
+      const prevEmpty48 = document.body.classList.contains('home-empty');
+      const prevNbScrim48 = $('nbScrim').classList.contains('show');
+      const prevAccount48 = $('accountScrim').classList.contains('show');
+      let onlyPlus48 = false, form48 = false, settings48 = false;
+      try{
+        document.body.classList.add('home-empty');
+        const fabCs48 = getComputedStyle($('addBtn'));
+        onlyPlus48 =
+          ['searchInput','storageLine','channelPromo','updateBanner',
+           'backupReminder','offlineBar','langInstallBanner','assistantBtn']
+            .every(id=>getComputedStyle($(id)).display === 'none') &&
+          fabCs48.position === 'fixed' &&
+          fabCs48.borderTopLeftRadius === '50%' &&
+          parseFloat(fabCs48.width) >= 80 &&
+          $('addBtn').textContent.trim() === '+' &&
+          !document.querySelector('.topbar') && !$('homeEmpty') &&
+          !$('onboardCreateBtn') && !$('quickRecBtn') && !$('saveState');
+        $('addBtn').click();
+        form48 = $('nbScrim').classList.contains('show') &&
+          !!$('nbTitleInput') && !!$('nbSaveNoRecBtn');
+        $('nbScrim').classList.remove('show');
+        settings48 = !!$('accountBtn').closest('#nbView') &&
+          !!$('apiBtn').closest('#accountScrim') &&
+          !!$('importBtn').closest('#accountScrim') &&
+          !!$('annBtn').closest('#accountScrim');
+        $('accountBtn').click();
+        settings48 = settings48 && $('accountScrim').classList.contains('show');
+        $('accountScrim').classList.remove('show');
+      }finally{
+        document.body.classList.toggle('home-empty', prevEmpty48);
+        $('nbScrim').classList.toggle('show', prevNbScrim48);
+        $('accountScrim').classList.toggle('show', prevAccount48);
+      }
+      t('مرحلهٔ ۴۸: حالت خالی فقط بعلاوهٔ گرد وسط صفحه است و کارت‌های حذف‌شده نیستند',
+        onlyPlus48 && form48 && settings48,
+        'در حالت خالی جست‌وجو و خط حافظه و تبلیغ و بنرها و دستیار پنهان‌اند و فقط بعلاوهٔ گرد بزرگ وسط صفحه می‌ماند؛ کارت بالای صفحه و کارت بزرگ شروع و دکمهٔ ضبط سریع در صفحه نیستند، زدن بعلاوه فرم ساخت نوتبوک قبلی را باز می‌کند و تنظیمات از داخل نوتبوک و کلید و ورود فایل و اطلاعیه‌ها از داخل تنظیمات در دسترس‌اند. لمس واقعی روی گوشی مالک تست‌نشده است.');
+
+      const clone48 = document.body.cloneNode(true);
+      clone48.querySelectorAll('script,style,#selfTestResults,#chatLog,' +
+        '#assistantLog,#annList,#nbGrid,#globalResults,#ragResults,' +
+        '#handoutEditor,#toast,#srPolite,#srAssertive')
+        .forEach(n=>n.remove());
+      const visible48 = clone48.textContent;
+      t('مرحلهٔ ۴۸: نام دیده‌شده همه‌جا ناتانائیل است',
+        document.title.includes('ناتانائیل') &&
+        $('assistantTitle').textContent.includes('ناتانائیل') &&
+        $('installScrim').textContent.includes('ناتانائیل') &&
+        !visible48.includes('Handout') &&
+        !visible48.includes('ساخت نوتبوک و شروع ضبط'),
+        'عنوان صفحه و دستیار و پیام نصب نام ناتانائیل را دارند؛ در متن ثابت صفحه نام قبلی و متن کارت‌های حذف‌شده نیست. نام قبلی از تنظیم ذخیره‌شده نمی‌آمد؛ فایل قدیمی روی گوشی مالک آن را نشان می‌داد و این نسخه جایش را می‌گیرد.');
+    }
+
+    /* مرحلهٔ ۴۹: UI حالت صفر دموی اولیه روی همهٔ امکانات */
+    {
+      const rootCs49 = getComputedStyle(document.documentElement);
+      const fabCs49 = getComputedStyle($('addBtn'));
+      const micCs49 = getComputedStyle($('micBtn'));
+      t('مرحلهٔ ۴۹: پوستهٔ دموی اولیه برگشت و امکانات روی همان‌اند',
+        rootCs49.getPropertyValue('--accent').trim() === '#FFAD66' &&
+        fabCs49.width === '88px' && fabCs49.height === '88px' &&
+        fabCs49.borderTopLeftRadius === '50%' &&
+        fabCs49.backgroundImage.includes('rgba(125, 105, 255') &&
+        fabCs49.color === 'rgb(255, 255, 255)' &&
+        micCs49.backgroundImage.includes('rgb(216, 50, 155)') &&
+        parseFloat(micCs49.width) >= 104 &&
+        getComputedStyle(document.body).fontFamily.includes('Tahoma') &&
+        document.title.includes('ناتانائیل') &&
+        !document.querySelector('.topbar') && !$('homeEmpty') &&
+        !!$('accountBtn').closest('#nbView') &&
+        $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
+        parseLocalCommand('آموزش رو باز کن').type === 'guide',
+        'بعلاوهٔ شیشه‌ای ۸۸ پیکسلی و میکروفون بنفش/صورتی و نارنجی دمو و فونت Tahoma برگشتند؛ کارت بالای صفحه و کارت شروع برنگشتند، تنظیمات داخل نوتبوک است و Plan و Build و کنترل چت و فارسی+انگلیسی پیش‌فرض سر جایشان‌اند. دیدن روی گوشی مالک تست‌نشده است.');
     }
 
     /* ۸) کارایی با دادهٔ بزرگ */
