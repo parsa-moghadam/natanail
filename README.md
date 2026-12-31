@@ -6,7 +6,7 @@
 
 ناتانائیل یک وب‌اپ تک‌فایلی برای دانشجوها و تیم‌هاست که صدای کلاس یا جلسه را ضبط می‌کند، روی خود دستگاه به متن تبدیل می‌کند و از آن جزوه، فلش‌کارت، آزمون و صورت‌جلسه می‌سازد. بدون سرور، بدون ثبت‌نام و بدون اشتراک؛ داده‌ها روی گوشی یا کامپیوتر خود کاربر می‌مانند.
 
-[![دانلود ناتانائیل](https://img.shields.io/badge/%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF-%D9%86%D8%A7%D8%AA%D8%A7%D9%86%D8%A7%D8%A6%DB%8C%D9%84-0d9488?style=for-the-badge)](https://github.com/parsa-moghadam/natanail/raw/main/natanail.html)
+[![دانلود ناتانائیل](https://img.shields.io/badge/%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF-%D9%86%D8%A7%D8%AA%D8%A7%D9%86%D8%A7%D8%A6%DB%8C%D9%84-0d9488?style=for-the-badge)](https://github.com/parsa-moghadam/natanail/releases/download/v3.44.0/natanail.html)
 [![کانال تلگرام](https://img.shields.io/badge/Telegram-%40natanail__ohdm-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/natanail_ohdm)
 
 | | |
@@ -26,7 +26,7 @@
 
 ## دانلود و نصب
 
-1. فایل [natanail.html](https://github.com/parsa-moghadam/natanail/raw/main/natanail.html) را دانلود کنید.
+1. فایل [natanail.html](https://github.com/parsa-moghadam/natanail/releases/download/v3.44.0/natanail.html) را دانلود کنید.
 2. آن را با مرورگر گوشی یا کامپیوتر باز کنید.
 3. روی گوشی، از منوی مرورگر گزینه **«افزودن به صفحه اصلی»** یا **«نصب برنامه»** را بزنید تا مانند یک اپ روی صفحه اصلی قرار بگیرد.
 4. بار اول، پک زبان فارسی و انگلیسی آماده‌سازی می‌شود؛ پس از آن تبدیل صدا آفلاین روی دستگاه انجام می‌شود.
