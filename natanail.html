@@ -1405,6 +1405,37 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
 .card-menu-item:hover,.card-menu-item:focus-visible{background:rgba(255,255,255,.13);outline:none}
 .card-menu-item.danger{color:#ffb3c0}
 @media print{.card-menu,.card-menu-btn{display:none!important}}
+
+/* مرحلهٔ ۵۱: تب «ابزارها» مثل Studio نوتبوک‌LM؛ کارت‌های گرد دو ستونه،
+   هر کارت آیکن و مداد سفارشی‌سازی دارد و فیلد ساخت همان قابلیت روی
+   پس‌زمینهٔ بلور باز می‌شود. پوستهٔ صفر دموی اولیه دست نخورده است. */
+.tabs{grid-template-columns:1fr 1fr 1fr}
+.tab-btn{padding:14px 4px;font-size:13.5px}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.studio-card{position:relative;border-radius:20px;min-height:96px;
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.studio-open{display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  width:100%;min-height:96px;padding:16px 14px;border:0;border-radius:20px;
+  background:transparent;color:var(--text);font-family:inherit;text-align:start}
+.studio-open:active{transform:scale(.98)}
+.studio-icon{font-size:26px;line-height:1}
+.studio-title{font-size:14.5px;font-weight:800;line-height:1.7}
+.studio-pencil{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;
+  min-height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.09);color:var(--text);font-size:16px;line-height:1;z-index:2}
+.studio-pencil:active{transform:scale(.94)}
+.studio-scrim{background:rgba(4,7,15,.66);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.studio-scrim .studio-sheet{max-width:640px;max-height:90vh}
+.studio-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;
+  line-height:2;margin:6px 0 12px}
+.studio-status:empty{display:none}
+#studioBody{clear:both}
+#studioBody>.tool-sec{border-top:0;margin-top:0;padding-top:2px}
+#studioBody>.tool-sec>h4:first-child{display:none}
+#studioBody>.panel{margin-bottom:0}
+@media print{#studioScrim,#toolsPane{display:none!important}}
 </style>
 </head>
 <body class="home-empty">
@@ -1458,6 +1489,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     <div class="tabs glass" role="tablist" aria-label="بخش‌های جلسه" aria-orientation="horizontal">
       <button class="tab-btn active" id="tabRecord" type="button" role="tab" aria-selected="true" aria-controls="recordPane" tabindex="0" aria-keyshortcuts="Alt+1">🎙 ضبط و متن</button>
       <button class="tab-btn" id="tabChat" type="button" role="tab" aria-selected="false" aria-controls="chatPane" tabindex="-1" aria-keyshortcuts="Alt+2">💬 چت و جزوه</button>
+      <button class="tab-btn" id="tabTools" type="button" role="tab" aria-selected="false" aria-controls="toolsPane" tabindex="-1" aria-keyshortcuts="Alt+3">🧰 ابزارها</button>
     </div>
 
     <!-- Record / transcript pane -->
@@ -1582,11 +1614,11 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
         <div id="rescueBox"></div>
       </div>
       <div class="panel glass">
-        <div class="mode-bar glass" role="group" aria-label="مود چت">
+        <div class="mode-bar glass" id="modeBar" role="group" aria-label="مود چت">
           <button class="mode-btn plan active" id="modePlan" type="button" aria-pressed="true">🧭 فقط بپرس<small>فقط گفت‌وگو</small></button>
           <button class="mode-btn build" id="modeBuild" type="button" aria-pressed="false">🛠 جزوه بساز<small>فایل جزوه رو می‌سازه</small></button>
         </div>
-        <div class="scope-bar">
+        <div class="scope-bar" id="scopeBar">
           <span style="font-size:13px;font-weight:800">بخش:</span>
           <button class="scope-btn active" id="scopeSession" type="button" aria-pressed="true">همین جلسه</button>
           <button class="scope-btn" id="scopeAll" type="button" aria-pressed="false">کل نوتبوک</button>
@@ -1604,7 +1636,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           <textarea id="chatInput" dir="auto" rows="2" maxlength="20000" aria-label="پیام چت جزوه" placeholder="بپرس…"></textarea>
           <button class="send-btn" id="sendBtn" type="button" aria-label="ارسال">↑</button>
         </div>
-        <div class="build-row">
+        <div class="build-row" id="buildRow">
           <button class="primary-btn build-btn" id="buildBtn" type="button" disabled>🛠 ساخت جزوه</button>
           <div class="plan-note" id="planNote">برای ساخت فایل، «جزوه بساز» رو بزن.</div>
         </div>
@@ -1622,6 +1654,16 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
         <div id="coverageBox"></div>
         <div id="timelineBox"></div>
       </div>
+
+    </section>
+
+    <!-- Tools / Studio pane: کارت هر قابلیت، فیلد ساخت خودش را باز می‌کند -->
+    <section id="toolsPane" hidden role="tabpanel" aria-labelledby="tabTools">
+      <div class="panel glass" id="studioPanel">
+        <h3>🧰 ابزارها</h3>
+        <div class="studio-grid" id="studioGrid"></div>
+      </div>
+      <div id="studioHome" hidden>
       <div class="panel glass" id="editorPanel">
         <h3 id="editorTitle">فایل جزوه</h3>
         <div class="editor-tools" id="editorTools" role="toolbar" aria-label="ابزار ویرایش جزوه" aria-controls="handoutEditor">
@@ -1658,7 +1700,6 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
         <div class="empty-next" id="versionEmpty"><b>نسخهٔ قبلی نیست.</b>
           <div class="empty-actions"><button class="ghost-btn" id="versionEmptySaveBtn" type="button">📌 ذخیرهٔ نسخه</button></div></div>
       </div>
-
       <div class="panel glass" id="toolsPanel">
         <h3>🧰 ابزارها</h3>
 
@@ -1720,7 +1761,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="glossarySec">
           <h4>📖 واژه‌نامه</h4>
           <div id="glossaryList"></div>
           <div id="glossSuggestBox"></div>
@@ -1748,7 +1789,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           <div id="conceptMapBox"></div>
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="studyPlanSec">
           <h4>🧭 ترتیب مطالعه</h4>
           
           <div class="tool-row">
@@ -1757,9 +1798,12 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           <div id="studyPlanBox"></div>
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="flashSec">
           <h4>🃏 فلش‌کارت <span class="due-badge" id="dueBadge" hidden></span></h4>
           <p class="hint" id="studyHint"></p>
+          <div class="tool-row">
+            <button class="primary-btn" id="makeFlashBtn" type="button">✨ ساخت فلش‌کارت با AI</button>
+          </div>
           <div class="tool-row">
             <button class="primary-btn" id="startReviewBtn" type="button">▶ مرور</button>
             <button class="ghost-btn" id="exportFlashBtn" type="button">⬇ خروجی Anki</button>
@@ -1773,9 +1817,12 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           </div>
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="quizSec">
           <h4>❔ آزمون</h4>
           <p class="hint" id="quizHint"></p>
+          <div class="tool-row">
+            <button class="primary-btn" id="makeQuizBtn" type="button">✨ ساخت سؤال با AI</button>
+          </div>
           <div class="tool-row">
             <button class="primary-btn" id="startQuizBtn" type="button">▶ شروع آزمون</button>
             <button class="ghost-btn" id="exportQuestionsBtn" type="button">⬇ خروجی سؤال‌ها</button>
@@ -1789,7 +1836,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           </div>
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="onePageSec">
           <h4>📄 خلاصهٔ یک‌صفحه‌ای</h4>
           
           <div class="tool-row">
@@ -1800,7 +1847,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
           <div id="summaryBox"></div>
         </div>
 
-        <div class="tool-sec">
+        <div class="tool-sec" id="unresolvedSec">
           <h4>🧭 سؤال‌های حل‌نشده</h4>
           <div id="unresolvedList"></div>
           <div class="tool-row">
@@ -1810,6 +1857,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
             <button class="ghost-btn" id="addUnresolvedBtn" type="button">افزودن</button>
           </div>
         </div>
+      </div>
       </div>
     </section>
   </main>
@@ -1908,7 +1956,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     <label class="hint"><input type="checkbox" id="a11yContrast"> کنتراست بیشتر</label>
     <label class="hint"><input type="checkbox" id="a11yMotion"> کاهش حرکت</label>
     <h3 style="margin:20px 0 4px;font-size:15px">میانبرها</h3>
-    <p class="hint"><span class="kbd">Ctrl+K</span> جست‌وجو · <span class="kbd">Alt+R</span> ضبط · <span class="kbd">Alt+1/2</span> تب‌ها · <span class="kbd">Alt+N</span> تازه · <span class="kbd">Alt+L</span> کلاس · <span class="kbd">Alt+P</span> عکس · <span class="kbd">Alt+A</span> دستیار · <span class="kbd">Alt+/</span> آموزش · <span class="kbd">Esc</span> بستن</p>
+    <p class="hint"><span class="kbd">Ctrl+K</span> جست‌وجو · <span class="kbd">Alt+R</span> ضبط · <span class="kbd">Alt+1/2/3</span> تب‌ها · <span class="kbd">Alt+N</span> تازه · <span class="kbd">Alt+L</span> کلاس · <span class="kbd">Alt+P</span> عکس · <span class="kbd">Alt+A</span> دستیار · <span class="kbd">Alt+/</span> آموزش · <span class="kbd">Esc</span> بستن</p>
     
     <label class="hint" style="display:block;line-height:2"><input type="checkbox" id="shakeToggle"> تکان گوشی = نشانهٔ «مهم»</label>
     <h3 style="margin:20px 0 4px;font-size:15px">کانال</h3>
@@ -1918,14 +1966,13 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     </div>
     
     <div class="about-body">
-      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage50 (3.44.0) · 2026-12-31</p>
+      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage51 (3.44.0) · 2026-12-31</p>
       <p class="hint" id="integrityNote"></p>
       <h3>تغییرات</h3>
-      <p><b>مرحلهٔ ۴۹ — UI صفر.</b> پوسته برگشت به دموی اولیه؛ امکانات روی همون سوارن.</p>
-      <p><b>مرحلهٔ ۴۸ — فقط بعلاوه.</b> کارت‌ها حذف شدند؛ صفحهٔ خالی فقط بعلاوهٔ گرد وسطشه.</p>
+      <p><b>مرحلهٔ ۵۱ — ابزارها.</b> کارت دو ستونه؛ ساخت هر قابلیت در فیلد خودش، چت شناور فقط کنترل می‌کند.</p>
+      <p><b>مرحلهٔ ۴۹ — UI صفر.</b> پوستهٔ دموی اولیه؛ خالی فقط بعلاوهٔ گرد.</p>
       <p><b>اثبات‌شده:</b> خودآزمایی هسته در مرورگر تست.</p>
-      <p><b>تست‌نشده روی گوشی مالک:</b> لمس بعلاوه و نصب واقعی روی گوشی خودش.</p>
-      <p><b>مرحلهٔ ۴۷ — ناتانائیل.</b> اسم تازه شد؛ پیام نصب فقط بار اول میاد.</p>
+      <p><b>تست‌نشده روی گوشی مالک:</b> لمس و نصب واقعی روی گوشی خودش.</p>
     </div>
   </div>
 </div>
@@ -1939,6 +1986,10 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
   <div class="sheet glass">
     <button class="close-x" type="button" data-close="assistantScrim" aria-label="بستن">×</button>
     <h2 id="assistantTitle">💬 دستیار ناتانائیل</h2>
+    <div class="mode-bar glass" role="group" aria-label="مود دستیار">
+      <button class="mode-btn plan active" id="assistantModePlan" type="button" aria-pressed="true">🧭 فقط بپرس<small>فقط گفت‌وگو</small></button>
+      <button class="mode-btn build" id="assistantModeBuild" type="button" aria-pressed="false">🛠 جزوه بساز<small>ساخت در فیلد خودش</small></button>
+    </div>
     
     <div class="chips" id="assistantChips"></div>
     <div class="assistant-log" id="assistantLog" role="log" aria-live="off" aria-label="گفت‌وگوی دستیار کنترل اپ"></div>
@@ -1946,6 +1997,16 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
       <textarea id="assistantInput" data-autofocus="1" dir="auto" rows="2" maxlength="2000" placeholder="مثلاً: یه نوتبوک برای ریاضی درست کن"></textarea>
       <button class="send-btn" id="assistantSendBtn" type="button" aria-label="ارسال دستور">↑</button>
     </div>
+  </div>
+</div>
+
+<!-- Studio tool field: فقط فیلد ساخت همان قابلیت، روی پس‌زمینهٔ بلور -->
+<div class="scrim studio-scrim" id="studioScrim" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+  <div class="sheet glass studio-sheet">
+    <button class="close-x" id="studioCloseBtn" type="button" aria-label="بستن و برگشت به ابزارها">×</button>
+    <h2 id="studioTitle">ابزارها</h2>
+    <div class="studio-status" id="studioStatus" role="status" aria-live="polite"></div>
+    <div id="studioBody"></div>
   </div>
 </div>
 
@@ -3034,8 +3095,8 @@ document.getElementById('recoveryResumeBtn').addEventListener('click', async ()=
   const tr = entries.transcribe;
   const bc = entries.build || entries.chat;
   if(bc){
-    setTab('chat');
-    if(bc.building) setMode('build');
+    if(bc.building){ setMode('build'); openStudioTool('handout'); }
+    else setTab('chat');
     if(bc.scope) setScope(bc.scope);
     if(bc.text && !$('chatInput').value) $('chatInput').value = bc.text;
     toast('متن درخواست ناتمام برگشت؛ چک کن و برای ادامه دکمهٔ ارسال/ساخت را بزن. خودکار فرستاده نشد.');
@@ -4141,6 +4202,7 @@ function closeNotebook(){
     return;
   }
   navToken++; sessToken++;
+  dismissStudio();
   stopPlayback();
   curNb = null; curSession = null; segments = []; markers = []; chatMessages = []; curHandout = null;
   attachments = []; extras = null; revokeAttUrls(); resetStudyState();
@@ -4332,28 +4394,182 @@ function deleteSession(sess){
 
 /* ============ Tabs ============ */
 function setTab(which){
-  const rec = which === 'record';
-  $('tabRecord').classList.toggle('active', rec);
-  $('tabChat').classList.toggle('active', !rec);
-  $('tabRecord').setAttribute('aria-selected', String(rec));
-  $('tabChat').setAttribute('aria-selected', String(!rec));
-  /* تب فقط یک ایستگاه Tab دارد؛ بین دو تب با جهت‌نما می‌چرخی */
-  $('tabRecord').tabIndex = rec ? 0 : -1;
-  $('tabChat').tabIndex = rec ? -1 : 0;
-  $('recordPane').hidden = !rec; $('chatPane').hidden = rec;
+  /* رفتن به تب دیگر شیت ابزار را می‌بندد تا لایهٔ بلور روی صفحه نماند */
+  if(which !== 'tools') dismissStudio();
+  const tabs = [['record','tabRecord','recordPane'],
+    ['chat','tabChat','chatPane'],['tools','tabTools','toolsPane']];
+  tabs.forEach(([key, btnId, paneId])=>{
+    const on = key === which;
+    $(btnId).classList.toggle('active', on);
+    $(btnId).setAttribute('aria-selected', String(on));
+    /* تب فقط یک ایستگاه Tab دارد؛ بین تب‌ها با جهت‌نما می‌چرخی */
+    $(btnId).tabIndex = on ? 0 : -1;
+    $(paneId).hidden = !on;
+  });
+}
+function currentTab(){
+  return $('tabTools').classList.contains('active') ? 'tools'
+    : $('tabChat').classList.contains('active') ? 'chat' : 'record';
 }
 $('tabRecord').addEventListener('click', ()=>setTab('record'));
 $('tabChat').addEventListener('click', ()=>setTab('chat'));
-[$('tabRecord'), $('tabChat')].forEach((btn, i, arr)=>{
+$('tabTools').addEventListener('click', ()=>setTab('tools'));
+[$('tabRecord'), $('tabChat'), $('tabTools')].forEach((btn, i, arr)=>{
   btn.addEventListener('keydown', e=>{
     if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' &&
        e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
-    const next = e.key === 'Home' ? arr[0] : e.key === 'End' ? arr[1]
+    const next = e.key === 'Home' ? arr[0] : e.key === 'End' ? arr[arr.length-1]
       : arr[(i + (e.key === 'ArrowLeft' ? 1 : -1) + arr.length) % arr.length];
     next.focus(); next.click();
   });
 });
+
+/* ============ مرحلهٔ ۵۱: ابزارها مثل Studio نوتبوک‌LM ============
+   هر قابلیت کارت خودش را دارد؛ زدن کارت (یا مداد سفارشی‌سازی‌اش) فقط
+   فیلد ساخت همان قابلیت را روی پس‌زمینهٔ بلور باز می‌کند و بستنش به
+   تب ابزارها برمی‌گردد. ساخت و نمایش خروجی داخل همان فیلد انجام
+   می‌شود؛ چت شناور فقط کنترل می‌کند و جای ساخت/نمایش خروجی نیست.
+   بخش‌های واقعی موجود جابه‌جا می‌شوند، کپی نمی‌شوند؛ پس شناسه‌ها،
+   هندلرها و وضعیتشان سالم می‌ماند و بعد از بستن سر جایشان برمی‌گردند. */
+const STUDIO_TOOLS = [
+  {key:'handout', icon:'📄', title:'ساخت جزوه'},
+  {key:'flashcards', icon:'🃏', title:'فلش‌کارت', sec:'flashSec'},
+  {key:'quiz', icon:'❔', title:'آزمون', sec:'quizSec'},
+  {key:'onepage', icon:'📑', title:'خلاصهٔ یک‌صفحه‌ای', sec:'onePageSec'},
+  {key:'concept', icon:'🗺', title:'نقشهٔ مفاهیم', sec:'conceptPanel'},
+  {key:'glossary', icon:'📖', title:'واژه‌نامه', sec:'glossarySec'},
+  {key:'timeline', icon:'🗓', title:'خط زمانی'},
+  {key:'unresolved', icon:'🧭', title:'سؤال‌های حل‌نشده', sec:'unresolvedSec'},
+  {key:'studyplan', icon:'📅', title:'ترتیب مطالعه', sec:'studyPlanSec'},
+  {key:'minutes', icon:'✅', title:'صورت‌جلسه', sec:'actionSec'},
+  {key:'export', icon:'⬇', title:'خروجی'}
+];
+let studioOpenKey = '';
+let studioMoved = [];   // [{node,parent,next}] برای برگرداندن دقیق
+function studioTool(key){ return STUDIO_TOOLS.find(t=>t.key === key) || null; }
+function renderStudioGrid(){
+  const grid = $('studioGrid'); if(!grid || grid.children.length) return;
+  STUDIO_TOOLS.forEach(tool=>{
+    const card = document.createElement('div'); card.className = 'studio-card';
+    const open = document.createElement('button'); open.type = 'button';
+    open.className = 'studio-open'; open.dataset.studioTool = tool.key;
+    open.setAttribute('aria-label', tool.title);
+    const icon = document.createElement('span'); icon.className = 'studio-icon';
+    icon.textContent = tool.icon; icon.setAttribute('aria-hidden','true');
+    const title = document.createElement('span'); title.className = 'studio-title';
+    title.textContent = tool.title;
+    open.append(icon, title);
+    open.addEventListener('click', ()=>openStudioTool(tool.key));
+    const pencil = document.createElement('button'); pencil.type = 'button';
+    pencil.className = 'studio-pencil'; pencil.dataset.studioCustomize = tool.key;
+    pencil.textContent = '✎';
+    pencil.setAttribute('aria-label', 'سفارشی‌سازی '+tool.title);
+    pencil.title = 'سفارشی‌سازی';
+    pencil.addEventListener('click', ()=>openStudioTool(tool.key, {customize:true}));
+    card.append(open, pencil); grid.append(card);
+  });
+}
+function studioMove(node){
+  if(!node) return;
+  studioMoved.push({node, parent:node.parentNode, next:node.nextSibling});
+  $('studioBody').append(node);
+}
+function restoreStudioNodes(){
+  /* برگشت وارونه تا گره‌های تو در تو هم دقیق سر جایشان بنشینند */
+  [...studioMoved].reverse().forEach(({node, parent, next})=>{
+    if(parent) parent.insertBefore(node, next && next.parentNode === parent ? next : null);
+  });
+  studioMoved = [];
+  $('studioBody').innerHTML = '';
+  studioOpenKey = '';
+  delete $('studioScrim').dataset.tool;
+}
+function setStudioStatus(text){
+  const box = $('studioStatus'); if(box) box.textContent = text || '';
+}
+function studioProxyBtn(label, cls, onClick){
+  const b = document.createElement('button'); b.type = 'button';
+  b.className = cls || 'ghost-btn'; b.textContent = label;
+  b.addEventListener('click', onClick); return b;
+}
+function buildStudioProxy(key){
+  const body = $('studioBody');
+  if(key === 'handout'){
+    /* کنترل ساخت (مود/دامنه/حجم/دکمهٔ ساخت) و فایل جزوه، هر دو در
+       فیلد خودش؛ چت فقط فرمان را می‌رساند. */
+    studioMove($('modeBar')); studioMove($('scopeBar')); studioMove($('buildRow'));
+    const row = document.createElement('div'); row.className = 'row-flex';
+    row.style.margin = '10px 0';
+    row.append(studioProxyBtn('📄 جزوهٔ محلی', 'primary-btn',
+      ()=>$('localHandoutBtn').click()));
+    body.append(row);
+    studioMove($('editorPanel'));
+  }else if(key === 'timeline'){
+    studioMove($('timelineBox'));
+    renderTimeline();
+  }else if(key === 'export'){
+    const row = document.createElement('div'); row.className = 'export-row';
+    [['pdf','⬇ PDF'],['docx','⬇ Word'],['md','⬇ Markdown'],['txt','⬇ TXT']]
+      .forEach(([fmt,label])=>{
+        const b = studioProxyBtn(label, 'ghost-btn', ()=>exportHandoutFile(fmt));
+        b.dataset.studioExport = fmt; row.append(b);
+      });
+    row.append(
+      studioProxyBtn('📋 کپی جزوه', 'ghost-btn', ()=>copyHandoutText()),
+      studioProxyBtn('✈️ تلگرام', 'ghost-btn', ()=>shareHandoutText()),
+      studioProxyBtn('🃏 خروجی Anki', 'ghost-btn', ()=>$('exportFlashBtn').click()),
+      studioProxyBtn('⬇ فایل نوتبوک', 'ghost-btn',
+        ()=>{ if(curNb) exportNotebook(curNb); }),
+      studioProxyBtn('⬇ متن جلسه', 'ghost-btn',
+        ()=>$('exportTranscriptBtn').click()));
+    body.append(row);
+  }
+}
+function openStudioTool(key, opts){
+  const tool = studioTool(key);
+  if(!tool) return false;
+  if(!curNb){ toast('اول یک نوتبوک باز کن.'); return false; }
+  if(studioOpenKey && studioOpenKey !== key) restoreStudioNodes();
+  setTab('tools');
+  if(studioOpenKey !== key){
+    setStudioStatus('');
+    $('studioBody').innerHTML = '';
+    if(tool.sec) studioMove($(tool.sec));
+    else buildStudioProxy(key);
+    studioOpenKey = key;
+    $('studioScrim').dataset.tool = key;
+    $('studioTitle').textContent = tool.icon+' '+tool.title;
+  }
+  /* چت فقط کنترل می‌کند؛ وقتی فیلد باز شد چت شناور کنار می‌رود */
+  $('assistantScrim').classList.remove('show');
+  $('studioScrim').classList.add('show');
+  if(opts && opts.customize){
+    setTimeout(()=>{
+      const first = $('studioBody').querySelector(
+        'select,input:not([type="hidden"]),textarea');
+      if(first) first.focus();
+    }, 90);
+  }
+  return true;
+}
+function dismissStudio(){
+  if(!$('studioScrim').classList.contains('show')) return;
+  $('studioScrim').classList.remove('show');
+  restoreStudioNodes();
+}
+function closeStudioTool(){
+  dismissStudio();
+  setTab('tools');
+}
+$('studioCloseBtn').addEventListener('click', closeStudioTool);
+/* بستن با Esc یا زدن پس‌زمینهٔ بلور هم گره‌ها را سر جایشان برمی‌گرداند */
+new MutationObserver(()=>{
+  if(!$('studioScrim').classList.contains('show') && studioOpenKey){
+    restoreStudioNodes(); setTab('tools');
+  }
+}).observe($('studioScrim'), {attributes:true, attributeFilter:['class']});
+renderStudioGrid();
 
 /* ============ ضبط واقعی: موج از AnalyserNode، تکه‌های ۶۰ ثانیه‌ای ============ */
 const MIC_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="23" y="7" width="18" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M15 30v3a17 17 0 0 0 34 0v-3M32 50v8M23 58h18" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M27 15h10M27 22h10M27 29h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></svg>';
@@ -9906,14 +10122,13 @@ async function jumpToChunk(c){
     if(s) await selectSession(s.id);
   }
   if(c.type === 'handout'){
-    setTab('chat');
-    $('handoutEditor').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+    openStudioTool('handout');
     toast('این شاهد از خود جزوه است؛ منبع اولیه‌اش را در متن جلسه و پیوست چک کن.');
     return;
   }
   if(['glossary','decision','action','risk','followup','unresolved'].includes(c.type)){
-    setTab('chat');
-    $('toolsPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+    openStudioTool(c.type === 'glossary' ? 'glossary'
+      : c.type === 'unresolved' ? 'unresolved' : 'minutes');
     toast('«'+c.label+'» اینجاست.');
     return;
   }
@@ -9949,6 +10164,7 @@ async function renderTimeline(){
       (sess.participants?' · شرکت‌کننده‌ها: '+esc(sess.participants.slice(0,80)):'')+'</span>';
     b.addEventListener('click', async ()=>{
       if(recording){ toast('اول ضبط را تمام کن، بعد جلسه را عوض کن.'); return; }
+      closeStudioTool();
       await selectSession(sess.id); setTab('record');
       $('recorderPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
     });
@@ -10059,8 +10275,7 @@ async function renderCoverageGaps(){
         : g.action === 'tools' ? 'رفتن به ابزارها' : 'رفتن به آنجا';
       b.addEventListener('click', async ()=>{
         if(g.kind === 'rescue'){ await renderRescue(); $('rescueBox').scrollIntoView({behavior:scrollBehavior()}); return; }
-        if(g.action === 'tools'){ setTab('chat');
-          $('toolsPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); return; }
+        if(g.action === 'tools'){ openStudioTool('flashcards'); return; }
         if(g.action === 'correction'){
           if(g.sessionId && (!curSession || g.sessionId !== curSession.id))
             await selectSession(g.sessionId);
@@ -10720,9 +10935,7 @@ function renderTools(){
   });
   const fl = $('flashList'); fl.innerHTML = '';
   if(!extras.flashcards.length) fl.append(emptyNext('فلش‌کارتی نیست.',
-    [{label:'ساخت با چت', primary:true, onClick:()=>{ setTab('chat'); setMode('build');
-        $('chatInput').value = 'از اولویت‌های همین نوتبوک فلش‌کارت بساز و ثبت کن.'; $('chatInput').focus(); }},
-     {label:'افزودن کارت', onClick:()=>$('flashFront').focus()}]));
+    [{label:'افزودن کارت', onClick:()=>$('flashFront').focus()}]));
   extras.flashcards.slice(0,100).forEach(f=>{
     const d = document.createElement('details'); d.className = 'list-item flash';
     d.innerHTML = '<summary class="grow"><span class="flash-front">'+esc(f.front)+'</span>'+
@@ -10732,9 +10945,7 @@ function renderTools(){
   });
   const ql = $('questionList'); ql.innerHTML = '';
   if(!extras.questions.length) ql.append(emptyNext('سؤالی نیست.',
-    [{label:'ساخت با چت', primary:true, onClick:()=>{ setTab('chat'); setMode('build');
-        $('chatInput').value = 'از اولویت‌های همین نوتبوک سؤال امتحانی با پاسخ و منبع بساز و ثبت کن.'; $('chatInput').focus(); }},
-     {label:'افزودن سؤال', onClick:()=>$('qTitle').focus()}]));
+    [{label:'افزودن سؤال', onClick:()=>$('qTitle').focus()}]));
   extras.questions.slice(0,100).forEach((q,i)=>ql.append(listItem(
     '<b>'+(i+1)+'.</b> '+esc(q.question)+
     (q.options&&q.options.length?'<small>'+q.options.map(esc).join(' · ')+'</small>':'')+
@@ -11353,6 +11564,11 @@ function startReview(){
   return reviewQueue.length;
 }
 $('startReviewBtn').addEventListener('click', startReview);
+$('makeFlashBtn').addEventListener('click', async ()=>{
+  const r = await executeAppAction({type:'make_flashcards'}, 'chat',
+    {userText:'فلش‌کارت بساز'});
+  if(r && !r.ok) toast(String(r));
+});
 $('addFlashBtn').addEventListener('click', async ()=>{
   const front = $('flashFront').value.trim(), back = $('flashBack').value.trim();
   if(!front || !back || !extras){ toast('روی کارت و پشت کارت هر دو لازم‌اند.'); return; }
@@ -11624,6 +11840,11 @@ async function startQuiz(){
   return quizItems.length;
 }
 $('startQuizBtn').addEventListener('click', startQuiz);
+$('makeQuizBtn').addEventListener('click', async ()=>{
+  const r = await executeAppAction({type:'make_questions'}, 'chat',
+    {userText:'سؤال بساز'});
+  if(r && !r.ok) toast(String(r));
+});
 $('addQuestionBtn').addEventListener('click', async ()=>{
   const question = $('qTitle').value.trim(), answer = $('qAnswer').value.trim();
   if(!question || !answer || !extras){ toast('سؤال و پاسخ هر دو لازم‌اند.'); return; }
@@ -12114,7 +12335,7 @@ async function renderRescue(){
     add.addEventListener('click', async ()=>{
       if(await appendRescueToHandout(card)){
         toast('بستهٔ نجات به فایل جزوه اضافه شد؛ نسخهٔ قبلی در تاریخچه ماند.');
-        $('editorPanel').scrollIntoView({behavior:scrollBehavior()});
+        openStudioTool('handout');
       }
     });
     row.append(add);
@@ -12266,9 +12487,9 @@ async function renderStudyPlan(){
   box.innerHTML = '';
   if(!steps.length){
     box.append(emptyNext('اول ضبط و تبدیل کن.',
-      [{label:'🎙 رفتن به ضبط و متن', primary:true, onClick:()=>{ setTab('record');
+      [{label:'🎙 رفتن به ضبط و متن', primary:true, onClick:()=>{ closeStudioTool(); setTab('record');
           $('recorderPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }},
-       {label:'🗺 نقشهٔ مفاهیم', onClick:()=>renderConceptMap()}]));
+       {label:'🗺 نقشهٔ مفاهیم', onClick:()=>{ openStudioTool('concept'); renderConceptMap(); }}]));
     return;
   }
   const totalMin = steps.reduce((a,st)=>a+(st.minutes||5),0);
@@ -12288,23 +12509,27 @@ async function renderStudyPlan(){
     const b = document.createElement('button'); b.type='button'; b.className='ghost-btn';
     b.textContent = 'برو';
     b.addEventListener('click', async ()=>{
-      if(step.action === 'coverage'){ setTab('chat'); await renderCoverageGaps();
+      if(step.action === 'coverage'){ closeStudioTool(); setTab('chat');
+        await renderCoverageGaps();
         $('coverageBox').scrollIntoView({behavior:scrollBehavior()}); }
-      else if(step.action === 'rescue'){ await renderRescue();
+      else if(step.action === 'rescue'){ closeStudioTool(); setTab('chat');
+        await renderRescue();
         $('rescueBox').scrollIntoView({behavior:scrollBehavior()}); }
-      else if(step.action === 'review'){ $('startReviewBtn').click();
-        $('reviewBox').scrollIntoView({behavior:scrollBehavior()}); }
-      else if(step.action === 'quiz'){ $('startQuizBtn').click();
-        $('quizBox').scrollIntoView({behavior:scrollBehavior()}); }
-      else if(step.action === 'quarantine'){ $('flashList').scrollIntoView({behavior:scrollBehavior()}); }
-      else if(step.action === 'concept'){ await renderConceptMap();
-        $('conceptPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }
-      else if(step.action === 'jump' && step.jump) jumpToChunk(step.jump);
+      else if(step.action === 'review'){ openStudioTool('flashcards');
+        $('startReviewBtn').click(); }
+      else if(step.action === 'quiz'){ openStudioTool('quiz');
+        $('startQuizBtn').click(); }
+      else if(step.action === 'quarantine'){ openStudioTool('flashcards'); }
+      else if(step.action === 'concept'){ openStudioTool('concept');
+        await renderConceptMap(); }
+      else if(step.action === 'jump' && step.jump){ closeStudioTool();
+        jumpToChunk(step.jump); }
       else if(step.action === 'session' && step.sessionId){
+        closeStudioTool();
         await selectSession(step.sessionId); setTab('record');
         $('transcriptArea').scrollIntoView({behavior:scrollBehavior()});
       }
-      else $('unresolvedList').scrollIntoView({behavior:scrollBehavior()});
+      else openStudioTool('unresolved');
     });
     row.append(b);
     box.append(row);
@@ -12740,13 +12965,14 @@ $('exportSummaryBtn').addEventListener('click', ()=>{
 });
 $('fullHandoutBtn').addEventListener('click', ()=>{
   if(!curNb) return;
-  setScope('all'); $('lengthSelect').value = 'full'; setTab('chat');
+  setScope('all'); $('lengthSelect').value = 'full';
+  openStudioTool('handout');
   if(mode !== 'build'){
-    toast('جزوهٔ کامل با هوش مصنوعی فقط در حالت «جزوه بساز» ساخته می‌شود؛ دامنه روی کل نوتبوک گذاشته شد. جزوهٔ محلی بدون کلید هم از پنل اعتماد ساخته می‌شود.');
+    toast('جزوهٔ کامل با هوش مصنوعی فقط در حالت «جزوه بساز» ساخته می‌شود؛ دامنه روی کل نوتبوک گذاشته شد. جزوهٔ محلی بدون کلید هم همین‌جا هست.');
     return;
   }
-  $('chatInput').value = 'جزوهٔ کامل کل نوتبوک را با پوشش همهٔ جلسه‌ها و پیوست‌ها بساز؛ هیچ‌چیز حذف نشود و حاشیه‌های استاد جدا بیایند.';
-  sendChat(true);
+  sendChat(true, 'جزوهٔ کامل کل نوتبوک را با پوشش همهٔ جلسه‌ها و پیوست‌ها بساز؛ هیچ‌چیز حذف نشود و حاشیه‌های استاد جدا بیایند.',
+    true, null, {studioTool:'handout'});
 });
 /* مرحلهٔ ۳۴: شناسهٔ Anki پایدار و ضدتکراری.
    - کارتِ دارای شناسهٔ خودش (id یا ankiGuid واردشده) همان شناسه را نگه
@@ -13789,6 +14015,12 @@ function setMode(m){
   $('modeBuild').classList.toggle('active', m==='build');
   $('modePlan').setAttribute('aria-pressed', String(m==='plan'));
   $('modeBuild').setAttribute('aria-pressed', String(m==='build'));
+  if($('assistantModePlan')){
+    $('assistantModePlan').classList.toggle('active', m==='plan');
+    $('assistantModeBuild').classList.toggle('active', m==='build');
+    $('assistantModePlan').setAttribute('aria-pressed', String(m==='plan'));
+    $('assistantModeBuild').setAttribute('aria-pressed', String(m==='build'));
+  }
   const buildBtn = $('buildBtn');
   buildBtn.disabled = m !== 'build';
   buildBtn.textContent = '🛠 ساخت '+nbType().doc;
@@ -13802,6 +14034,8 @@ function setMode(m){
 }
 $('modePlan').addEventListener('click', ()=>setMode('plan'));
 $('modeBuild').addEventListener('click', ()=>setMode('build'));
+$('assistantModePlan').addEventListener('click', ()=>setMode('plan'));
+$('assistantModeBuild').addEventListener('click', ()=>setMode('build'));
 function setScope(s){
   scope = s;
   $('scopeSession').classList.toggle('active', s==='session');
@@ -14311,7 +14545,8 @@ function renderQueue(){
   q.forEach(item=>{
     const row = document.createElement('div'); row.className = 'row-flex'; row.style.marginTop = '8px';
     const label = document.createElement('span'); label.style.flex = '1';
-    label.textContent = (item.building ? '🛠 جزوه بساز: ' : '💬 فقط بپرس: ') +
+    label.textContent = (item.studioTool ? '🧰 ساخت در فیلد خودش: '
+        : item.building ? '🛠 جزوه بساز: ' : '💬 فقط بپرس: ') +
       String(item.text || '').slice(0, 90) +
       ' — ' + queueItemState(item) +
       ' · ' + queueOriginLabel(item) +
@@ -14391,7 +14626,9 @@ async function runQueueItem(id, manual){
   if(item.scope) setScope(item.scope);
   let ok = false;
   try{
-    ok = await sendChat(item.building, item.text, true, item.id);
+    if(manual && item.studioTool) openStudioTool(item.studioTool);
+    ok = await sendChat(item.building, item.text, true, item.id,
+      {studioTool:item.studioTool || ''});
   }catch(e){
     /* خطای بیرون از مسیر ارسال هم مورد را بی‌دلیل رها نمی‌کند */
     item.attempts = (item.attempts || 0) + 1;
@@ -14466,7 +14703,7 @@ async function enqueueFailedSend(originNbId, item){
   const saved = await updateOriginQueue(originNbId, 'enqueue-failed', q=>{
     if(q.some(x=>x.msgId && x.msgId === item.msgId)){ result = 'dup'; return; }
     if(q.some(x=>x.text === item.text && !!x.building === !!item.building &&
-       x.scope === item.scope &&
+       x.scope === item.scope && (x.studioTool || '') === (item.studioTool || '') &&
        (x.sessionId || null) === (item.sessionId || null) &&
        !x.needsAttention)){ result = 'dup'; return; }
     if(q.length >= 20){ result = 'full'; return; }
@@ -14503,7 +14740,7 @@ async function savePartialDraft(originNbId, originScope, originSessionId, html){
   return true;
 }
 let chatDepth = 0;
-async function sendChat(forceBuild, presetText, fromQueue, queueId){
+async function sendChat(forceBuild, presetText, fromQueue, queueId, opts){
   if(!curNb) return false;
   /* فرمان محلی «جزوه بساز» از داخل خودش sendChat را صدا می‌زند؛ همان
      یک ورود تودرتو مجاز است، دوبار کلیک/Enter کاربر نه. */
@@ -14511,7 +14748,7 @@ async function sendChat(forceBuild, presetText, fromQueue, queueId){
   if(chatDepth > 0 && !nested) return false;
   chatDepth++; chatBusy = true;
   $('sendBtn').disabled = true; $('buildBtn').disabled = true;
-  try{ return await sendChatInner(forceBuild, presetText, fromQueue, queueId); }
+  try{ return await sendChatInner(forceBuild, presetText, fromQueue, queueId, opts); }
   finally{
     chatDepth--; chatBusy = chatDepth > 0;
     if(!chatBusy){
@@ -14523,7 +14760,34 @@ async function sendChat(forceBuild, presetText, fromQueue, queueId){
     }
   }
 }
-async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
+async function sendChatInner(forceBuild, presetText, fromQueue, queueId, opts){
+  /* مرحلهٔ ۵۱: ساخت جزوه/فلش‌کارت/آزمون در فیلد خودش انجام می‌شود؛
+     چت فقط کنترل می‌کند، پس پیام ساخت و خروجی‌اش در لاگ چت نمی‌نشیند
+     و وضعیت و نتیجه و ارجاع منبع داخل همان فیلد دیده می‌شود. */
+  const studioTool = (opts && opts.studioTool) || '';
+  const showStudioReply = reply=>{
+    setStudioStatus(reply.text || '');
+    const box = $('studioStatus');
+    (reply.actionCards || []).slice(0,8).forEach(card=>
+      box.append(renderActionCard(card)));
+    if(reply.sources && reply.sources.length){
+      const wrap = document.createElement('div'); wrap.className = 'src-chips';
+      const lab = document.createElement('span'); lab.className = 'hint';
+      lab.textContent = 'منابع استفاده‌شده:'; wrap.append(lab);
+      reply.sources.slice(0,8).forEach(src=>{
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'src-chip'; b.textContent = '['+src.label+']';
+        b.setAttribute('aria-label', 'منبع: '+src.label);
+        b.addEventListener('click', ()=>{ closeStudioTool(); jumpToChunk(src); });
+        wrap.append(b);
+      });
+      box.append(wrap);
+    }
+  };
+  const deliverReply = async reply=>{
+    if(studioTool){ showStudioReply(reply); return; }
+    await saveReplyToOrigin(originNbId, reply);
+  };
   const input = $('chatInput');
   let text = (presetText != null ? String(presetText) : input.value).trim();
   const building = forceBuild || mode === 'build';
@@ -14585,6 +14849,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
     extras.queue = extras.queue || [];
     const dup = extras.queue.some(x=>x.text === text &&
       !!x.building === building && x.scope === scope &&
+      (x.studioTool || '') === studioTool &&
       (x.sessionId || null) === (curSession ? curSession.id : null));
     if(dup){
       toast('همین پیام همین حالا در صف آفلاین هست؛ دوباره صف نشد تا دوبار اجرا نشود.');
@@ -14594,7 +14859,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
       toast('صف آفلاین پر است (۲۰ مورد)؛ پیامت در کادر ماند. اول صف را اجرا یا موردی را با انتخاب خودت حذف کن.');
       return false;
     }
-    extras.queue.push({id:uid(), msgId:uid(), text, building, scope,
+    extras.queue.push({id:uid(), msgId:uid(), text, building, scope, studioTool,
       sessionId:curSession ? curSession.id : null,
       sessionTitle:curSession ? curSession.title : '',
       ts:Date.now(),
@@ -14624,7 +14889,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
     return false;
   }
   geminiBusy = building ? 'ساخت جزوه' : 'چت Gemini';
-  $('chatLog').setAttribute('aria-busy','true');
+  if(!studioTool) $('chatLog').setAttribute('aria-busy','true');
   announce(building ? 'ساخت جزوه شروع شد.' : 'پیام فرستاده شد؛ در انتظار پاسخ دستیار.');
   await setJournal(building ? 'build' : 'chat',
     (building ? 'ساخت فایل ' : 'چت ') + 'در «'+curNb.title+'»',
@@ -14632,7 +14897,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
      text, building, scope:originScope, queueId:queueId || null});
   /* تلاش دوبارهٔ مورد صف پیام کاربر را دوباره در چت نمی‌سازد */
   const msgId = queueItem && queueItem.msgId ? queueItem.msgId : uid();
-  if(!chatMessages.some(m=>m.id === msgId)){
+  if(!studioTool && !chatMessages.some(m=>m.id === msgId)){
     const userMsg = {id:msgId, role:'user', text, mode, scope:originScope,
       sessionId:originSessionId, ts:Date.now()};
     chatMessages.push(userMsg); appendMsg(userMsg); await saveChat();
@@ -14640,7 +14905,8 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
   if(!fromQueue) input.value = '';
   const typing = document.createElement('div'); typing.className = 'msg';
   typing.innerHTML = '<span class="who">ناتانائیل</span><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">در حال پاسخ…</span>';
-  $('chatLog').append(typing); $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  if(studioTool){ setStudioStatus(''); $('studioStatus').append(typing); }
+  else { $('chatLog').append(typing); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
   const statsLine = '\n\n(دادهٔ ارسالی این نوبت: حدود '+
     Math.max(1, Math.round((stats ? stats.chars : 0) / 1000))+' هزار نویسه'+
     (stats && stats.inlineCount
@@ -14688,7 +14954,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
               : ' و پیش‌نویس خوانایی هم نداشت.')+
             ' برای ساخت کامل دامنه را «همین جلسه» کن یا حجم خروجی را کمتر کن و دوباره بساز.'+
             statsLine};
-        await saveReplyToOrigin(originNbId, reply);
+        await deliverReply(reply);
         throw faError('ساخت کامل نشد؛ پیش‌نویس ناقص در تاریخچه ماند و جزوهٔ قبلی سالم است. دامنه یا حجم خروجی را کمتر کن و دوباره بساز.', 'truncated', false);
       }
       const html = sanitizeHtml(redactSecrets(parsed.html || ''));
@@ -14735,10 +15001,11 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
         text:redactSecrets(parsed.reply || 'انجام شد.')+
           (result.truncated ? '\n⚠ پاسخ مدل به سقف طول خورد؛ اگر بخشی کم است دامنه را کوچک‌تر کن و دوباره بساز. جزوهٔ قبلی در تاریخچه ماند.' : '')+
           (htmlApplied ? '\n📄 فایل '+nbType().doc+' '+(originScope==='session' ? 'همین جلسه' : 'کل نوتبوک')+
-            ' پایین همین صفحه آماده است؛ می‌توانی ویرایش و خروجی بگیری.' : '')+
+            (studioTool ? ' در همین فیلد آماده است؛ می‌توانی ویرایش و خروجی بگیری.'
+              : ' پایین همین صفحه آماده است؛ می‌توانی ویرایش و خروجی بگیری.') : '')+
           (actionLog.length ? '\n\nاقدام‌های انجام‌شده:\n'+actionLog.join('\n') : '')+
           statsLine};
-      await saveReplyToOrigin(originNbId, reply);
+      await deliverReply(reply);
       toast(htmlRejected ? 'جایگزینی فایل انجام نشد؛ فایل قبلی ماند.' : 'در Build انجام شد ✓');
       succeeded = true;
       return {ok:true, htmlApplied, htmlRejected};
@@ -14788,7 +15055,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
     const reply = {id:uid(), role:'model', mode:'plan', scope:originScope,
       sessionId:originSessionId, ts:Date.now(),
       text:replyText + statsLine, sources:sourcesOut, actionCards};
-    await saveReplyToOrigin(originNbId, reply);
+    await deliverReply(reply);
     succeeded = true;
     return {ok:true, htmlApplied:false, htmlRejected:false};
   }catch(e){
@@ -14829,7 +15096,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
         const delay = queueDelayMs(e, 1);
         const originSess = sessions.find(x=>x.id === originSessionId);
         const result = await enqueueFailedSend(originNbId, {
-          id:uid(), msgId, text, building, scope:originScope,
+          id:uid(), msgId, text, building, scope:originScope, studioTool,
           sessionId:originSessionId,
           sessionTitle:originSess ? originSess.title : '',
           ts:Date.now(), attempts:1, lastError:friendlyError(e),
@@ -14856,7 +15123,7 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
         sessionId:originSessionId, ts:Date.now(),
         text:'نشد: '+friendlyError(e)+
           (queuedNote || '\nپیامت سر جایش است؛ مشکل را رفع کن و دوباره بفرست.')};
-      await saveReplyToOrigin(originNbId, reply);
+      await deliverReply(reply);
       if(!queuedNote && !fromQueue && !input.value) input.value = text;
       if(queuedNote && curNb && curNb.id === originNbId) renderQueue();
     }
@@ -14864,7 +15131,8 @@ async function sendChatInner(forceBuild, presetText, fromQueue, queueId){
   }finally{
     geminiBusy = '';
     $('chatLog').removeAttribute('aria-busy');
-    if(succeeded) announce(building ? 'ساخت جزوه تمام شد؛ پاسخ در چت است.' : 'پاسخ دستیار رسید و در چت است.');
+    if(succeeded) announce(studioTool ? 'ساخت در فیلد خودش تمام شد.'
+      : building ? 'ساخت جزوه تمام شد؛ پاسخ در چت است.' : 'پاسخ دستیار رسید و در چت است.');
     await clearJournal(building ? 'build' : 'chat').catch(()=>{});
     if(succeeded && queueId){
       await updateOriginQueue(originNbId, queueId, q=>{
@@ -14889,14 +15157,35 @@ document.addEventListener('selectionchange', ()=>{
   if(sel && sel.anchorNode && $('handoutEditor').contains(sel.anchorNode))
     syncEditorTools();
 });
-$('sendBtn').addEventListener('click', ()=>sendChat(false));
+async function sendFromChat(){
+  const text = $('chatInput').value.trim();
+  if(mode === 'build' && text){
+    /* فرمان کنترل (مثل «فلش‌کارت بساز») همان فیلد خودش را باز می‌کند؛
+       بقیهٔ متن دستور ساخت جزوه است و در فیلد جزوه اجرا می‌شود. */
+    const locals = parseLocalCommands(text);
+    $('chatInput').value = '';
+    if(locals.length){
+      const results = await runActionChain(locals, 'chat', {userText:text});
+      toast(String(results[results.length-1] || 'انجام شد.'));
+      return;
+    }
+    openStudioTool('handout');
+    sendChat(true, text, true, null, {studioTool:'handout'});
+    return;
+  }
+  sendChat(false);
+}
+$('sendBtn').addEventListener('click', sendFromChat);
 $('buildBtn').addEventListener('click', ()=>{
   if(mode !== 'build'){ toast('در مود Plan فایل ساخته نمی‌شود؛ مود را روی Build بگذار.'); return; }
-  sendChat(true);
+  openStudioTool('handout');
+  const text = $('chatInput').value.trim();
+  if(text) $('chatInput').value = '';
+  sendChat(true, text || null, true, null, {studioTool:'handout'});
 });
 $('chatInput').addEventListener('keydown', e=>{
   if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){
-    e.preventDefault(); sendChat(false);
+    e.preventDefault(); sendFromChat();
   }
 });
 
@@ -15389,7 +15678,7 @@ async function buildLocalHandoutInner(opts){
   }
   await saveHandout(candidate, 'جزوهٔ محلی بدون کلید', true);
   toast('جزوهٔ محلی ساخته شد ✓ نسخهٔ قبلی در تاریخچه ماند.');
-  $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+  openStudioTool('handout');
   return true;
 }
 $('localHandoutBtn').addEventListener('click', ()=>buildLocalHandout());
@@ -18265,7 +18554,7 @@ function shortcutAction(e){
     /* صفحه‌کلید مجازی/قدیمی کد فیزیکی نمی‌دهد؛ حرف لاتین و رقم
        فارسیِ خود کلید جایگزین می‌شود، نه حدس از روی حرف فارسی. */
     const k = String(e.key || '');
-    const digitFa = {'۱':'Digit1','۲':'Digit2','1':'Digit1','2':'Digit2'};
+    const digitFa = {'۱':'Digit1','۲':'Digit2','۳':'Digit3','1':'Digit1','2':'Digit2','3':'Digit3'};
     if(digitFa[k]) code = digitFa[k];
     else if(/^[a-zA-Z]$/.test(k)) code = 'Key' + k.toUpperCase();
     else if(k === '/' || k === '؟') code = 'Slash';
@@ -18276,7 +18565,7 @@ function shortcutAction(e){
   /* Alt+Shift+کلید میانبر دیگری است (تعویض زبان/چیدمان)؛ فقط اسلش
      که روی بعضی چیدمان‌ها با Shift می‌آید مجاز می‌ماند. */
   if(e.shiftKey && code !== 'Slash') return null;
-  const map = {Digit1:'tab-record', Digit2:'tab-chat', KeyN:'new',
+  const map = {Digit1:'tab-record', Digit2:'tab-chat', Digit3:'tab-tools', KeyN:'new',
     KeyR:'record', KeyL:'live', KeyP:'photo', KeyA:'assistant', Slash:'guide'};
   return map[code] || null;
 }
@@ -18303,6 +18592,8 @@ document.addEventListener('keydown', e=>{
     e.preventDefault(); setTab('record'); $('tabRecord').focus();
   }else if(action === 'tab-chat' && curNb){
     e.preventDefault(); setTab('chat'); $('tabChat').focus();
+  }else if(action === 'tab-tools' && curNb){
+    e.preventDefault(); setTab('tools'); $('tabTools').focus();
   }else if(action === 'record'){ e.preventDefault(); quickRecord(); }
   else if(action === 'live' && curNb){ e.preventDefault(); openLiveMode(); }
   else if(action === 'photo' && curNb){
@@ -18359,7 +18650,7 @@ const APP_ACTION_TYPES = ['create_notebook','create_session','open_notebook','op
   'add_marker','board_photo','transcribe','build_handout','make_flashcards','make_questions',
   'export','backup','storage','announcements','channel','live_mode','audio_coach','concept_map',
   'guide','language_manager','set_language','set_notebook_language','install_language','cancel_pack_install','set_mode','set_scope','study_plan',
-  'start_review','start_quiz','one_page_summary','add_action_item','meeting_status','trust_status'];
+  'start_review','start_quiz','one_page_summary','add_action_item','meeting_status','trust_status','open_tool'];
 const BUILD_ONLY_ACTIONS = ['build_handout','make_flashcards','make_questions'];
 const actionUndoStack = [];   // سازگاری با مسیرهای قدیمی؛ کارت‌ها رجیستری خودشان را دارند
 const actionCardRegistry = new Map();
@@ -18440,11 +18731,17 @@ async function openActionCard(card){
   if(card.sessionId && curNb && sessions.some(s=>s.id===card.sessionId) &&
      (!curSession || curSession.id !== card.sessionId))
     await selectSession(card.sessionId);
+  const toolByTarget = {editorPanel:'handout', flashSec:'flashcards',
+    reviewBox:'flashcards', quizSec:'quiz', quizBox:'quiz',
+    summaryBox:'onepage', conceptPanel:'concept', studyPlanBox:'studyplan',
+    actionSec:'minutes', glossarySec:'glossary', unresolvedSec:'unresolved',
+    timelineBox:'timeline'};
+  if(card.target && toolByTarget[card.target]){
+    openStudioTool(toolByTarget[card.target]); return;
+  }
   if(card.tab) setTab(card.tab);
-  if(card.target && $(card.target))
+  if(card.target && $(card.target) && card.target !== 'toolsPanel')
     $(card.target).scrollIntoView({behavior:scrollBehavior(), block:'start'});
-  else if(card.tab === 'chat' && $('editorPanel'))
-    $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
 }
 function renderActionCard(card){
   const box = document.createElement('div');
@@ -18528,14 +18825,13 @@ function makeBuildUndoCard(beforeHtml, beforeExtras, notebookId, scopeAtBuild, s
     type:'build', title:'ساخت/به‌روزرسانی با Build',
     note:(beforeHtml !== afterHtml ? 'فایل جزوه عوض شد و نسخهٔ قبلی در تاریخچه است. ' : '')+
       (added.length ? added.length+' مورد تازه به ابزارها اضافه شد.' : ''),
-    notebookId, sessionId, tab:'chat', target:'editorPanel',
-    openLabel:'دیدن جزوه و ابزارها', undoLabel:'برگرداندن همین ساخت'
+    notebookId, sessionId, tab:'tools', target:'editorPanel',
+    openLabel:'دیدن جزوه در فیلد خودش', undoLabel:'برگرداندن همین ساخت'
   }, {
     open:async ()=>{
       if(!curNb || curNb.id !== notebookId) await openNotebook(notebookId);
       if(sessionId && sessions.some(s=>s.id===sessionId)) await selectSession(sessionId);
-      setScope(scopeAtBuild); setTab('chat');
-      $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+      setScope(scopeAtBuild); openStudioTool('handout');
     },
     undo:async ()=>{
       if(!curNb || curNb.id !== notebookId) await openNotebook(notebookId);
@@ -18853,6 +19149,25 @@ function parseOneCommand(rawText){
     return {type:'channel'};
   if(/^(?:حافظه|فضای ذخیره|تنظیمات|پشتیبان و حافظه)(?:\s+(?:رو|را))?\s+(?:نشان بده|نشون بده|باز کن|باز کنی|بیار)$/.test(t))
     return {type:'storage'};
+  /* مرحلهٔ ۵۱: چت فقط کنترل می‌کند؛ فیلد ساخت هر قابلیت باز می‌شود */
+  if(/^(?:ابزارها|ابزار ها|استودیو)(?:\s+(?:رو|را))?(?:\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار))?$/.test(t))
+    return {type:'open_tool', tool:''};
+  if(/^(?:واژه نامه|واژه‌نامه)(?:\s+(?:رو|را))?(?:\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار))?$/.test(t))
+    return {type:'open_tool', tool:'glossary'};
+  if(/^(?:خط زمانی)(?:\s+(?:رو|را))?(?:\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار))?$/.test(t))
+    return {type:'open_tool', tool:'timeline'};
+  if(/^(?:سوال های حل نشده|سوال حل نشده|سوال های باز)(?:\s+(?:رو|را))?(?:\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار))?$/.test(t))
+    return {type:'open_tool', tool:'unresolved'};
+  if(/^(?:صورت جلسه|صورتجلسه)(?:\s+(?:رو|را))?(?:\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار))$/.test(t))
+    return {type:'open_tool', tool:'minutes'};
+  if(/^(?:خروجی ها|خروجی)(?:\s+(?:رو|را))?\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار)$/.test(t))
+    return {type:'open_tool', tool:'export'};
+  if(/^(?:فایل جزوه|جزوه)(?:\s+(?:رو|را))?\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار)$/.test(t))
+    return {type:'open_tool', tool:'handout'};
+  if(/^(?:فلش کارت ها|فلشکارت ها|فلش کارت|فلشکارت)(?:\s+(?:رو|را))?\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار)$/.test(t))
+    return {type:'open_tool', tool:'flashcards'};
+  if(/^(?:ازمون|تست)(?:\s+(?:رو|را))?\s+(?:باز کن|باز کنی|نشان بده|نشون بده|بیار)$/.test(t))
+    return {type:'open_tool', tool:'quiz'};
   if(/^(?:نقشه مفاهیم|پیش نیازها|پیشنیازها)(?:\s+(?:رو|را))?(?:\s+(?:نشان بده|نشون بده|باز کن|بساز|بیار))?$/.test(t))
     return {type:'concept_map'};
   if(/^(?:ترتیب مطالعه(?:\s+امروز)?|برنامه مطالعه امروز)(?:\s+(?:رو|را))?(?:\s+(?:نشان بده|نشون بده|بساز|بیار))?$/.test(t))
@@ -19020,7 +19335,7 @@ function extractAppActions(raw){
           scope:strField(a.scope, 20), key:strField(a.key, 60),
           mode:strField(a.mode, 20), owner:strField(a.owner, 80),
           due:strField(a.due, 40), subject:strField(a.subject, 80),
-          notebookType:strField(a.notebookType, 20),
+          notebookType:strField(a.notebookType, 20), tool:strField(a.tool, 40),
           local:a.local === true, refresh:a.refresh === true};
         const key = JSON.stringify(clean);
         if(seen.has(key)) return;
@@ -19086,6 +19401,9 @@ function actionParamMatches(userText, action, local){
       return !!local && local.type === 'meeting_status';
     case 'trust_status':
       return !!local && local.type === 'trust_status';
+    case 'open_tool':
+      return !!local && local.type === 'open_tool' &&
+        (!action.tool || local.tool === action.tool);
     case 'set_mode': return !!local && local.mode === action.mode;
     case 'set_scope': return !!local && local.scope === action.scope;
     default: return true;
@@ -19160,7 +19478,7 @@ async function executeAppActionInner(a, source, opts){
   if(source === 'gemini' && !userExplicitAppIntent(opts && opts.userText, a.type, a))
     return actionResult('⛔ اقدام کنترل اپ «'+a.type+'» اجرا نشد؛ چون خودت در این پیام صریحاً همان کار را با همان مقصد نخواسته بودی و دستور داخل متن/پیوست منبع حساب نمی‌شود.');
   const prevNbId = curNb && curNb.id, prevSessionId = curSession && curSession.id;
-  const prevTab = $('tabRecord').classList.contains('active') ? 'record' : 'chat';
+  const prevTab = currentTab();
   try{
     switch(a.type){
       case 'create_notebook': {
@@ -19507,7 +19825,7 @@ async function executeAppActionInner(a, source, opts){
         if(!curNb) return actionResult('اول یک نوتبوک باز کن.');
         const prevScope = scope;
         if(a.scope === 'all' || a.scope === 'session') setScope(a.scope);
-        setTab('chat');
+        openStudioTool('handout');
         const nbId = curNb.id, sessId = curSession && curSession.id, usedScope = scope;
         const beforeHtml = curHandout && curHandout.html || '';
         if(a.local || !geminiKey || geminiKeyExpired()){
@@ -19517,20 +19835,19 @@ async function executeAppActionInner(a, source, opts){
             const card = registerActionCard({
               type:a.type, title:'جزوهٔ محلی ساخته نشد',
               note:'یا منبعی نیست یا جایگزینی را رد کردی؛ فایل فعلی سر جایش است.',
-              notebookId:nbId, sessionId:sessId, tab:'chat', target:'editorPanel',
+              notebookId:nbId, sessionId:sessId, tab:'tools', target:'editorPanel',
               openLabel:'دیدن جزوهٔ فعلی'
-            }, {open:async ()=>{ setTab('chat'); $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+            }, {open:async ()=>{ openStudioTool('handout'); }});
             return actionResult('⛔ جزوهٔ محلی ساخته نشد؛ فایل فعلی سر جایش است.', card);
           }
           const card = registerActionCard({
             type:a.type,
             title:'جزوهٔ محلی '+(usedScope==='all' ? 'کل نوتبوک' : 'همین جلسه')+' ساخته شد',
-            note:'از منابع خودت ساخته شد و نقشهٔ اعتماد بالای جزوه است؛ حاشیهٔ استاد در پیش‌نوشت مانده و چیزی حذف نشده است.',
-            notebookId:nbId, sessionId:sessId, tab:'chat', target:'editorPanel',
+            note:'از منابع خودت ساخته شد و در فیلد جزوه است؛ حاشیهٔ استاد در پیش‌نوشت مانده و چیزی حذف نشده است.',
+            notebookId:nbId, sessionId:sessId, tab:'tools', target:'editorPanel',
             openLabel:'دیدن جزوه', undoLabel:beforeHtml ? 'برگرداندن جزوهٔ قبلی' : null
           }, {
-            open:async ()=>{ setScope(usedScope); setTab('chat');
-              $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); },
+            open:async ()=>{ setScope(usedScope); openStudioTool('handout'); },
             undo:beforeHtml ? async ()=>{
               setScope(usedScope);
               const ok = await confirmSensitiveChange('برگرداندن جزوهٔ قبلی؟',
@@ -19542,48 +19859,49 @@ async function executeAppActionInner(a, source, opts){
             } : null
           });
           return actionResult('📄 جزوهٔ محلی '+(usedScope==='all' ? 'کل نوتبوک' : 'همین جلسه')+
-            ' از منابع خودت ساخته شد؛ نقشهٔ اعتماد بالای جزوه است.', card);
+            ' در فیلد جزوه ساخته شد؛ ارجاع منبع روی بخش‌هایش هست.', card);
         }
-        const sent = await sendChat(true, 'جزوهٔ '+(usedScope==='all'?'کامل کل نوتبوک':'همین جلسه')+' را بساز.', true);
+        const sent = await sendChat(true, 'جزوهٔ '+(usedScope==='all'?'کامل کل نوتبوک':'همین جلسه')+' را بساز.', true, null, {studioTool:'handout'});
         if(!sent || sent.htmlRejected)
-          return actionResult('⛔ ساخت جزوه با Gemini انجام نشد؛ یا چت مشغول/آفلاین بود، یا جایگزینی را رد کردی. فایل فعلی سر جایش است و در چت توضیحش آمده.');
+          return actionResult('⛔ ساخت جزوه با Gemini انجام نشد؛ یا چت مشغول/آفلاین بود، یا جایگزینی را رد کردی. فایل فعلی سر جایش است و توضیحش در فیلد جزوه آمده.');
         const card = registerActionCard({
           type:a.type, title:'ساخت جزوه با Gemini انجام شد',
-          note:'اگر فایل قبلی بود، قبل از جایگزینی تفاوت را دیدی و نسخهٔ قبلی در تاریخچه است.',
-          notebookId:nbId, sessionId:sessId, tab:'chat', target:'editorPanel',
+          note:'نتیجه در فیلد جزوه است؛ اگر فایل قبلی بود، قبل از جایگزینی تفاوت را دیدی و نسخهٔ قبلی در تاریخچه است.',
+          notebookId:nbId, sessionId:sessId, tab:'tools', target:'editorPanel',
           openLabel:'دیدن جزوه'
-        }, {open:async ()=>{ setScope(usedScope); setTab('chat');
-          $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
-        return actionResult('🛠 ساخت جزوه با Gemini انجام شد؛ نتیجه و کارت برگرداندن در چت آمده است.', card);
+        }, {open:async ()=>{ setScope(usedScope); openStudioTool('handout'); }});
+        return actionResult('🛠 ساخت جزوه با Gemini در فیلد جزوه انجام شد؛ نتیجه و ارجاع منبع همان‌جاست.', card);
       }
       case 'make_flashcards':
       case 'make_questions': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن.');
-        setTab('chat');
+        const toolKey = a.type === 'make_flashcards' ? 'flashcards' : 'quiz';
+        openStudioTool(toolKey);
         if(!geminiKey || geminiKeyExpired()){
           if(geminiKeyExpired()) expireGeminiKey(true);
           return actionResult('برای ساخت '+(a.type==='make_flashcards'?'فلش‌کارت':'سؤال')+
-            ' با هوش مصنوعی کلید Gemini لازم است؛ دستی هم در بخش ابزارها می‌توانی اضافه کنی.');
+            ' با هوش مصنوعی کلید Gemini لازم است؛ فیلدش باز شد و دستی هم همین‌جا می‌توانی اضافه کنی.');
         }
         const listKey = a.type === 'make_flashcards' ? 'flashcards' : 'questions';
         const beforeCount = extras && Array.isArray(extras[listKey]) ? extras[listKey].length : 0;
         const sent = await sendChat(true, a.type === 'make_flashcards'
-          ? 'از اولویت‌های این دامنه فلش‌کارت بساز و ثبت کن.'
-          : 'از اولویت‌های این دامنه سؤال امتحانی با پاسخ و منبع بساز و ثبت کن.', true);
+          ? 'از اولویت‌های این دامنه فلش‌کارت بساز و ثبت کن. فایل جزوه را تغییر نده؛ فقط فلش‌کارت با ارجاع منبع ثبت کن.'
+          : 'از اولویت‌های این دامنه سؤال امتحانی با پاسخ و منبع بساز و ثبت کن. فایل جزوه را تغییر نده؛ فقط سؤال با ارجاع منبع ثبت کن.',
+          true, null, {studioTool:toolKey});
         const afterCount = extras && Array.isArray(extras[listKey]) ? extras[listKey].length : 0;
         if(!sent || sent.htmlRejected || afterCount <= beforeCount)
           return actionResult('⛔ ساخت '+(a.type==='make_flashcards'?'فلش‌کارت':'سؤال')+
-            ' انجام نشد؛ یا چت مشغول/آفلاین بود، یا جایگزینی را رد کردی، یا مورد تازه‌ای ثبت نشد. در چت توضیحش آمده و کارت موفقیت جعل نشده است.');
+            ' انجام نشد؛ یا چت مشغول/آفلاین بود، یا جایگزینی را رد کردی، یا مورد تازه‌ای ثبت نشد. توضیحش در فیلد خودش آمده و کارت موفقیت جعل نشده است.');
         const card = registerActionCard({
           type:a.type,
           title:(a.type==='make_flashcards' ? 'فلش‌کارت‌ها' : 'سؤال‌ها')+' ساخته شد',
-          note:'نتیجه در بخش ابزارهاست و کارت برگرداندن ساخت در چت آمده است.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'toolsPanel',
-          openLabel:'دیدن ابزارها'
-        }, {open:async ()=>{ setTab('chat');
-          $('toolsPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+          note:'نتیجه با ارجاع منبع در فیلد خودش است؛ چت فقط کنترلش کرد.',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
+          target:a.type==='make_flashcards' ? 'flashSec' : 'quizSec',
+          openLabel:'دیدن در فیلد خودش'
+        }, {open:async ()=>{ openStudioTool(toolKey); }});
         return actionResult('🛠 ساخت '+(a.type==='make_flashcards'?'فلش‌کارت':'سؤال')+
-          ' انجام شد؛ نتیجه در بخش ابزارهاست.', card);
+          ' در فیلد خودش انجام شد؛ نتیجه و ارجاع منبع همان‌جاست.', card);
       }
       case 'export': {
         const kind = String(a.kind || '').toLowerCase();
@@ -19601,9 +19919,9 @@ async function executeAppActionInner(a, source, opts){
           await exportNotebook(curNb);
           const card = registerActionCard({
             type:a.type, title:'فایل همین نوتبوک آماده شد',
-            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat',
-            openLabel:'رفتن به نوتبوک'
-          }, {open:async ()=>setTab('chat')});
+            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
+            openLabel:'دیدن خروجی‌ها'
+          }, {open:async ()=>openStudioTool('export')});
           return actionResult('⬇ فایل همین نوتبوک دانلود شد.', card);
         }
         if(kind.startsWith('minutes-') || kind.startsWith('minutes_') ||
@@ -19613,15 +19931,15 @@ async function executeAppActionInner(a, source, opts){
           const fmt = ({word:'docx',markdown:'md'})[rawFmt] || rawFmt;
           if(!['txt','md','docx','pdf'].includes(fmt))
             return actionResult('این قالب صورت‌جلسه را نمی‌شناسم؛ TXT، Markdown، Word یا PDF بگو.');
-          setTab('chat');
+          openStudioTool('minutes');
           const doneMin = await exportMinutes(fmt, a.template);
           if(fmt === 'pdf' && !doneMin)
             return actionResult('⬇ پنجرهٔ چاپ باز نشد؛ فایل چاپ صورت‌جلسه دانلود شد. قدم بعدی: همان فایل را باز کن و از مرورگر چاپش کن.');
           const card = registerActionCard({
             type:a.type, title:'صورت‌جلسهٔ '+fmt.toUpperCase()+' آماده شد',
-            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat',
-            openLabel:'رفتن به صورت‌جلسه'
-          }, {open:async ()=>setTab('chat')});
+            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
+            target:'actionSec', openLabel:'دیدن صورت‌جلسه'
+          }, {open:async ()=>openStudioTool('minutes')});
           return actionResult('⬇ صورت‌جلسهٔ کامل ('+fmt.toUpperCase()+') دانلود شد.', card);
         }
         if(kind === 'copy' || kind === 'share' ||
@@ -19629,7 +19947,7 @@ async function executeAppActionInner(a, source, opts){
           const minutes = kind.endsWith('minutes');
           if(!minutes && (!curHandout || !curHandout.html))
             return actionResult('اول در «جزوه بساز» فایل جزوه را بساز؛ بعد کپی یا اشتراک بگیر.');
-          setTab('chat');
+          openStudioTool(minutes ? 'minutes' : 'handout');
           /* نتیجهٔ واقعی کپی/اشتراک صبر می‌شود؛ قبلاً کلیک دکمه بدون انتظار
              «کپی شد» می‌گفت حتی اگر کلیپ‌بورد رد کرده یا اشتراک لغو شده بود. */
           const doneCopyShare = minutes
@@ -19647,12 +19965,10 @@ async function executeAppActionInner(a, source, opts){
               (minutes ? 'صورت‌جلسه' : 'جزوه'),
             note:'متن کامل '+(minutes ? 'صورت‌جلسه' : 'جزوه')+
               ' است؛ اشتراک بلند با برش صریح کوتاه می‌شود و متن کامل در خروجی فایل می‌ماند.',
-            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat',
-            target:minutes ? 'toolsPanel' : 'editorPanel',
+            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
+            target:minutes ? 'actionSec' : 'editorPanel',
             openLabel:minutes ? 'دیدن صورت‌جلسه' : 'دیدن جزوه'
-          }, {open:async ()=>{ setTab('chat');
-            $(minutes ? 'toolsPanel' : 'editorPanel')
-              .scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+          }, {open:async ()=>openStudioTool(minutes ? 'minutes' : 'handout')});
           return actionResult(kind.startsWith('copy')
             ? '📋 متن '+(minutes ? 'صورت‌جلسه' : 'جزوه')+' کپی شد.'
             : '✈️ اشتراک '+(minutes ? 'صورت‌جلسه' : 'جزوه')+' باز شد.', card);
@@ -19660,15 +19976,14 @@ async function executeAppActionInner(a, source, opts){
         if(kind === 'anki' || kind === 'فلشکارت' || kind === 'انکی'){
           if(!extras || !extras.flashcards.length)
             return actionResult('فلش‌کارتی برای خروجی Anki نیست؛ اول در «جزوه بساز» کارت بساز یا دستی اضافه کن.');
-          setTab('chat');
+          openStudioTool('flashcards');
           if(!exportFlashcardsAnki())
             return actionResult('⛔ خروجی Anki ساخته نشد؛ کارت‌ها جدا نگه داشته شده‌اند و در نوتبوک ماندند. قدم بعدی: منبع و ارجاع کارت را در نوتبوک درست کن.');
           const card = registerActionCard({
             type:a.type, title:'خروجی Anki آماده شد',
-            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'toolsPanel',
+            notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'flashSec',
             openLabel:'دیدن فلش‌کارت‌ها'
-          }, {open:async ()=>{ setTab('chat');
-            $('toolsPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+          }, {open:async ()=>openStudioTool('flashcards')});
           return actionResult('⬇ خروجی Anki فلش‌کارت‌ها آماده شد.', card);
         }
         const fmtKind = kind==='word' ? 'docx' : kind==='markdown' ? 'md' : kind;
@@ -19676,7 +19991,7 @@ async function executeAppActionInner(a, source, opts){
           return actionResult('این نوع خروجی را نمی‌شناسم؛ PDF، Word، Markdown، TXT، صورت‌جلسه یا Anki بگو.');
         if(!curHandout || !curHandout.html)
           return actionResult('اول در «جزوه بساز» فایل جزوه را بساز؛ بعد خروجی بگیر.');
-        setTab('chat');
+        openStudioTool('export');
         const doneFile = exportHandoutFile(fmtKind);
         if(fmtKind === 'pdf' && !doneFile)
           return actionResult('⬇ پنجرهٔ چاپ باز نشد؛ فایل چاپ جزوه دانلود شد. قدم بعدی: همان فایل را باز کن و از مرورگر چاپش کن.');
@@ -19684,10 +19999,9 @@ async function executeAppActionInner(a, source, opts){
           return actionResult('⛔ خروجی انجام نشد؛ فایل جزوه را در «جزوه بساز» بررسی کن.');
         const card = registerActionCard({
           type:a.type, title:'خروجی '+kind.toUpperCase()+' آماده شد',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'editorPanel',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'editorPanel',
           openLabel:'دیدن جزوه'
-        }, {open:async ()=>{ setTab('chat');
-          $('editorPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('export')});
         return actionResult('⬇ خروجی '+kind.toUpperCase()+' آماده شد.', card);
       }
       case 'backup': {
@@ -19754,71 +20068,61 @@ async function executeAppActionInner(a, source, opts){
       }
       case 'concept_map': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن تا نقشهٔ مفاهیمش فقط از منابع خودش ساخته شود.');
-        setTab('chat'); await renderConceptMap();
-        $('conceptPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+        openStudioTool('concept'); await renderConceptMap();
         const card = registerActionCard({
           type:a.type, title:'نقشهٔ مفاهیم ساخته شد',
           note:'فقط از منابع همین نوتبوک؛ در «فقط بپرس» هم مجاز است و فایل جزوه را تغییر نمی‌دهد.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'conceptPanel',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'conceptPanel',
           openLabel:'دیدن نقشهٔ مفاهیم'
-        }, {open:async ()=>{ setTab('chat');
-          $('conceptPanel').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('concept')});
         return actionResult('🗺 نقشهٔ مفاهیم و پیش‌نیازها از منابع همین نوتبوک ساخته شد؛ جلسهٔ معرفی، ارجاع و ترتیب مطالعهٔ هر مفهوم آنجاست.', card);
       }
       case 'study_plan': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن.');
-        setTab('chat'); await renderStudyPlan();
-        $('studyPlanBox').scrollIntoView({behavior:scrollBehavior(), block:'start'});
+        openStudioTool('studyplan'); await renderStudyPlan();
         const card = registerActionCard({
           type:a.type, title:'ترتیب مطالعهٔ امروز ساخته شد',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'studyPlanBox',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'studyPlanBox',
           openLabel:'دیدن ترتیب مطالعه'
-        }, {open:async ()=>{ setTab('chat');
-          $('studyPlanBox').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('studyplan')});
         return actionResult('📅 ترتیب مطالعهٔ امروز با دلیل و ارجاع ساخته شد.', card);
       }
       case 'start_review': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن تا صف مرور فقط از کارت‌های خودش باشد.');
-        setTab('chat');
+        openStudioTool('flashcards');
         const n = startReview();
-        $('reviewBox').scrollIntoView({behavior:scrollBehavior(), block:'start'});
         const card = registerActionCard({
           type:a.type, title:n ? 'مرور '+n+' کارت سررسید شروع شد' : 'کارت قابل مروری سررسید نبود',
           note:'کارت با ارجاع تأییدنشده وارد صف نمی‌شود؛ در «فقط بپرس» هم مجاز است و فایل جزوه تغییر نمی‌کند.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'reviewBox',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'reviewBox',
           openLabel:'دیدن صف مرور'
-        }, {open:async ()=>{ setTab('chat');
-          $('reviewBox').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('flashcards')});
         return actionResult(n ? '🃏 مرور '+n+' کارت سررسید همین نوتبوک شروع شد؛ فاصلهٔ هر نمره روی دکمه‌اش نوشته شده.'
           : '🃏 کارت قابل مروری سررسید نیست؛ کارت تأییدنشده هم عمداً وارد صف نمی‌شود.', card);
       }
       case 'start_quiz': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن تا آزمون فقط از منابع خودش باشد.');
-        setTab('chat');
+        openStudioTool('quiz');
         const n = await startQuiz();
-        $('quizBox').scrollIntoView({behavior:scrollBehavior(), block:'start'});
         const card = registerActionCard({
           type:a.type, title:n ? 'آزمون '+n+' سؤالی شروع شد' : 'سؤال قابل آزمونی نبود',
           note:'غلط‌های قبلی اول می‌آیند؛ سؤال بی‌پاسخ/تکراری/تأییدنشده وارد آزمون نمی‌شود و فایل جزوه تغییر نمی‌کند.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'quizBox',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'quizBox',
           openLabel:'دیدن آزمون'
-        }, {open:async ()=>{ setTab('chat');
-          $('quizBox').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('quiz')});
         return actionResult(n ? '❔ آزمون '+n+' سؤالی از منابع همین نوتبوک شروع شد؛ ارجاع هر سؤال قبل از جواب دیده می‌شود.'
           : '❔ سؤال قابل آزمونی در این نوتبوک نیست.', card);
       }
       case 'one_page_summary': {
         if(!curNb) return actionResult('اول یک نوتبوک باز کن تا خلاصه فقط از منابع خودش باشد.');
-        setTab('chat');
+        openStudioTool('onepage');
         const text = await renderOnePage();
-        $('summaryBox').scrollIntoView({behavior:scrollBehavior(), block:'start'});
         const card = registerActionCard({
           type:a.type, title:'خلاصهٔ یک‌صفحه‌ای ساخته شد',
           note:'محلی و با بودجهٔ یک صفحه؛ هرچه جا نشد با شمارش گفته شد و اصل منابع حذف نشد.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat', target:'summaryBox',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools', target:'summaryBox',
           openLabel:'دیدن خلاصه'
-        }, {open:async ()=>{ setTab('chat');
-          $('summaryBox').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('onepage')});
         return actionResult(text ? '📄 خلاصهٔ یک‌صفحه‌ای همین نوتبوک ساخته شد؛ در برابرش جزوهٔ کامل همهٔ جزئیات و پیش‌نوشت استاد را دارد.'
           : '📄 خلاصه ساخته نشد؛ نوتبوک وسط ساخت عوض شد.', card);
       }
@@ -19843,11 +20147,10 @@ async function executeAppActionInner(a, source, opts){
           note:(item.owner?'مسئول: '+item.owner+' · ':'بدون مسئول · ')+
             (due?'مهلت: '+jalaliDate(due)+' ('+dueState(due,false).label+')':'بدون مهلت')+
             ' · در صورت‌جلسه و جست‌وجو هست و هیچ مطلبی حذف نشد.',
-          notebookId:nbId26, sessionId:curSession && curSession.id, tab:'chat',
+          notebookId:nbId26, sessionId:curSession && curSession.id, tab:'tools',
           target:'actionSec', openLabel:'دیدن صورت‌جلسه', undoLabel:'برگرداندن همین اقدام'
         }, {
-          open:async ()=>{ setTab('chat');
-            $('actionSec').scrollIntoView({behavior:scrollBehavior(), block:'start'}); },
+          open:async ()=>openStudioTool('minutes'),
           undo:async ()=>{
             if(!curNb || curNb.id !== nbId26 || !extras) return false;
             const cur30 = extras.actionItems.find(x=>x.id===item.id);
@@ -19860,6 +20163,7 @@ async function executeAppActionInner(a, source, opts){
             await saveExtras(); renderTools(); scheduleIndexRebuild(); return true;
           }
         });
+        openStudioTool('minutes');
         return actionResult('📌 اقدام «'+title+'» ثبت شد'+
           (item.owner?'؛ مسئول: '+item.owner:'؛ بدون مسئول')+
           (due?'؛ مهلت: '+jalaliDate(due)+' ('+dueState(due,false).label+')':'؛ بدون مهلت')+'.', card);
@@ -19883,13 +20187,13 @@ async function executeAppActionInner(a, source, opts){
           sec26('سررسید فردا','tomorrow')].filter(Boolean);
         const rest26 = open26.filter(({item})=>
           !['overdue','today','tomorrow'].includes(dueState(item.due,false).kind));
+        openStudioTool('minutes');
         const card = registerActionCard({
           type:a.type, title:'پیگیری اقدام‌ها و سررسیدها',
           note:open26.length+' مورد باز در صورت‌جلسه؛ گذشته و امروز و فردا جدا شمرده شدند.',
-          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
           target:'actionSec', openLabel:'دیدن صورت‌جلسه'
-        }, {open:async ()=>{ setTab('chat');
-          $('actionSec').scrollIntoView({behavior:scrollBehavior(), block:'start'}); }});
+        }, {open:async ()=>openStudioTool('minutes')});
         return actionResult(open26.length
           ? '📌 '+open26.length+' مورد باز داری.'+
             (parts26.length?'\n'+parts26.join('\n'):' سررسید گذشته و امروز و فردا نداری.')+
@@ -19915,6 +20219,22 @@ async function executeAppActionInner(a, source, opts){
             ? gaps27.length+' جاافتادهٔ مشخص هست؛ اولینش: '+gaps27[0].text
             : 'جاافتادهٔ مشخصی پیدا نشد.')+
           ' هر بخش با منبع صدا و تخته و استنتاج مدل جدا شده و در «فقط بپرس» فایل جزوه تغییر نکرد.', card, {ok:true});
+      }
+      case 'open_tool': {
+        if(!curNb) return actionResult('اول یک نوتبوک باز کن.');
+        const tool = studioTool(a.tool);
+        if(tool) openStudioTool(tool.key);
+        else { closeStudioTool(); setTab('tools');
+          $('assistantScrim').classList.remove('show'); }
+        const card = registerActionCard({
+          type:a.type, title:tool ? 'فیلد '+tool.title+' باز شد' : 'ابزارها باز شد',
+          note:'ساخت و نتیجه داخل فیلد خودش است؛ چت فقط کنترلش می‌کند.',
+          notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'tools',
+          openLabel:tool ? 'بازکردن '+tool.title : 'بازکردن ابزارها'
+        }, {open:async ()=>{ if(tool) openStudioTool(tool.key); else setTab('tools'); }});
+        return actionResult(tool
+          ? tool.icon+' فیلد '+tool.title+' باز شد؛ ساخت و نتیجه همان‌جاست.'
+          : '🧰 ابزارها باز شد؛ روی کارت هر قابلیت بزن تا فیلد ساخت خودش باز شود.', card);
       }
       case 'guide': {
         openGuide();
@@ -20107,6 +20427,7 @@ async function executeAppActionInner(a, source, opts){
 /* دستیار شناور: همان چت، از هر صفحه */
 const ASSISTANT_CHIPS = ['یه نوتبوک برای ریاضی درست کن','ضبط رو شروع کن',
   'نشانه امتحانی بزن','از تخته عکس بگیر','جزوه همین جلسه رو محلی بساز',
+  'فلش‌کارت بساز','ابزارها رو باز کن','خط زمانی رو نشون بده',
   'زبان عربی رو نصب کن','مدیر زبان‌ها رو باز کن','خروجی PDF بگیر','پشتیبان بگیر',
   'اطلاعیه‌ها رو باز کن','آموزش رو باز کن'];
 function assistantLog(text, who){
@@ -20146,6 +20467,13 @@ async function assistantSend(){
     assistantLog('برای گفت‌وگو دربارهٔ جزوه اول یک نوتبوک باز کن؛ یا بگو «نوتبوک جدید … بساز».', 'model');
     return;
   }
+  if(mode === 'build'){
+    assistantLog('فرمان ساخت را به فیلد جزوه فرستادم؛ ساخت و نتیجه همان‌جا انجام می‌شود.', 'model');
+    $('assistantScrim').classList.remove('show');
+    openStudioTool('handout');
+    sendChat(true, text, true, null, {studioTool:'handout'});
+    return;
+  }
   assistantLog('پیامت را به چت همین نوتبوک فرستادم؛ جواب آنجا می‌آید.', 'model');
   $('assistantScrim').classList.remove('show');
   setTab('chat');
@@ -20163,7 +20491,7 @@ $('assistantBtn').addEventListener('click', ()=>{
       });
       chips.append(b);
     });
-    assistantLog('سلام! محاوره‌ای بگو چه کار کنم؛ مثلاً «یه نوتبوک برای ریاضی درست کن و بعد ضبط رو شروع کن» یا «زبان عربی رو نصب کن». هر اقدام کارت بازکردن و برگرداندن دارد و هیچ‌چیز را حذف نمی‌کنم.', 'model');
+    assistantLog('سلام! محاوره‌ای بگو چه کار کنم؛ مثلاً «جزوه بساز» یا «فلش‌کارت بساز». ساخت و نتیجه داخل فیلد خودش انجام می‌شود و من فقط کنترلش می‌کنم؛ هیچ‌چیز را حذف نمی‌کنم.', 'model');
   }
   $('assistantScrim').classList.add('show');
   setTimeout(()=>$('assistantInput').focus(), 80);
@@ -23384,7 +23712,9 @@ async function runSelfTests(){
         faKey === 'record' && faSearch === 'search' && composing === null &&
         repeated === null && behindModal === null && skipOk23 &&
         recording === recBeforeSpace,
-        'Alt+R با حرف «ق» و Ctrl+K با حرف «ن» شناخته شدند؛ ترکیب IME و نگه‌داشتن کلید و پنجرهٔ باز میانبر را خفه کردند و Space روی دکمهٔ تب ضبط را دست نزد.');
+        'Alt+R با حرف «ق» و Ctrl+K با حرف «ن» شناخته شدند؛ ترکیب IME و نگه‌داشتن کلید و پنجرهٔ باز میانبر را خفه کردند و Space روی دکمهٔ تب ضبط را دست نزد.' +
+        ' لایه‌های باز: '+(modalLayers().map(x=>x.id||x.className).join('،')||'هیچ')+
+        '؛ پشته: '+modalStack.length+'؛ skip: '+skipOk23);
 
       const ann1 = announce('اعلام آزمایشی مرحلهٔ بیست‌وسه');
       const ann2 = announce('اعلام آزمایشی مرحلهٔ بیست‌وسه');
@@ -26343,7 +26673,9 @@ async function runSelfTests(){
         shortcutAction({code:'KeyR', key:'R', altKey:true, shiftKey:true}) === null &&
         shortcutAction({code:'KeyK', key:'K', ctrlKey:true, shiftKey:true}) === null &&
         shortcutAction({code:'Slash', key:'؟', altKey:true, shiftKey:true}) === 'guide',
-        'گفت‌وگوی تازه‌بازشده حتی قبل از هماهنگی تلهٔ فوکوس میانبر را خفه کرد، کد فیزیکی روی صفحه‌کلید فارسی و رقم فارسی بدون کد کار کردند و Alt+Shift و Ctrl+Shift میانبر دیگری حساب شدند.');
+        'گفت‌وگوی تازه‌بازشده حتی قبل از هماهنگی تلهٔ فوکوس میانبر را خفه کرد، کد فیزیکی روی صفحه‌کلید فارسی و رقم فارسی بدون کد کار کردند و Alt+Shift و Ctrl+Shift میانبر دیگری حساب شدند.' +
+        ' لایه‌های باز: '+(modalLayers().map(x=>x.id||x.className).join('،')||'هیچ')+
+        '؛ پشته: '+modalStack.length);
 
       const probe39 = document.createElement('div');
       probe39.innerHTML = '<button type="button">دکمهٔ آزمون</button>' +
@@ -27427,7 +27759,7 @@ async function runSelfTests(){
       const sampleClean44 = sanitizeAnnouncements(sampleData44);
       t('مرحلهٔ ۴۴: بازشدن مستقیم بدون لاگین و نمونهٔ پیام با نسخهٔ جاری و بدون نشانی ساختگی',
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage50') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage51') &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         !$('cfgAnnUrl').value.includes('example.com') &&
@@ -27970,7 +28302,7 @@ async function runSelfTests(){
       t('مرحلهٔ ۴۷: قالب اصلی و Plan و Build و کنترل چت و زبان ماندند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage50') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage51') &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide' &&
         (parseLocalCommands('یه نوتبوک برای تست ناتانائیل درست کن')[0]||{}).type ===
           'create_notebook' &&
@@ -28162,6 +28494,146 @@ async function runSelfTests(){
       t('مرحلهٔ ۵۰: سه‌نقطهٔ روی کارت هر جلسه تغییر نام و حذف همان جلسه را باز می‌کند',
         sessMenu50 && sessRename50 && sessDelete50,
         'روی کارت جلسه سه‌نقطه آمد و با کلیک فقط تغییر نام و حذف باز شد؛ تغییر نام فرم همان جلسه را آورد و حذف جلسهٔ ۱ از سه‌نقطهٔ خودش با تأیید واقعاً پاکش کرد، درحالی‌که جلسهٔ جاری دست نخورد. لمس واقعی روی گوشی مالک تست‌نشده است.');
+    }
+
+    /* مرحلهٔ ۵۱: تب ابزارها مثل Studio؛ کارت هر قابلیت فقط فیلد
+       ساخت خودش را روی پس‌زمینهٔ بلور باز می‌کند و چت شناور فقط
+       کنترل می‌کند؛ ساخت و خروجی جزوه/فلش‌کارت در چت نمایش داده نمی‌شود. */
+    {
+      /* نوتبوک موقت منبع‌دار؛ آزمون نباید به نوتبوک باز کاربر تکیه کند */
+      const prevNb51 = curNb && curNb.id;
+      const nb51 = {id:uid(), title:'خودآزمایی ابزارها '+stamp,
+        subject:'ابزارها', type:'class', createdAt:Date.now(),
+        updatedAt:Date.now()};
+      tempIds.push(nb51.id); await put('notebooks', nb51);
+      const sess51 = {id:uid(), notebookId:nb51.id, title:'جلسهٔ ابزارها',
+        date:'2026-12-31', createdAt:Date.now()};
+      await put('sessions', sess51);
+      await put('segments', {id:uid(), notebookId:nb51.id,
+        sessionId:sess51.id, order:1,
+        blob:new Blob(['fake-audio-51-'+stamp], {type:'audio/webm'}),
+        mime:'audio/webm', duration:65, source:'rec', name:'ضبط ابزارها',
+        createdAt:Date.now(), editedText:null,
+        transcript:{text:'متن جلسهٔ ابزارها دربارهٔ انتگرال و مشتق و مثال مهم استاد', words:[]}});
+      await put('extras', defaultExtras(nb51.id));
+      await loadNotebooks(); await openNotebook(nb51.id);
+      await selectSession(sess51.id);
+      setTab('tools');
+      const cards51 = [...document.querySelectorAll('#studioGrid [data-studio-tool]')];
+      const pencils51 = [...document.querySelectorAll('#studioGrid [data-studio-customize]')];
+      const gridCols51 = getComputedStyle($('studioGrid'))
+        .gridTemplateColumns.split(' ').filter(Boolean).length;
+      t('مرحلهٔ ۵۱: تب ابزارها کارت‌های گرد دو ستونهٔ هر قابلیت را دارد',
+        currentTab() === 'tools' && !$('toolsPane').hidden &&
+        $('chatPane').hidden && $('recordPane').hidden &&
+        $('tabTools').getAttribute('aria-selected') === 'true' &&
+        cards51.length === STUDIO_TOOLS.length && cards51.length === 11 &&
+        pencils51.length === 11 && gridCols51 === 2 &&
+        STUDIO_TOOLS.every(tool=>cards51.some(c=>c.dataset.studioTool === tool.key) &&
+          pencils51.some(c=>c.dataset.studioCustomize === tool.key)),
+        'تب سوم «ابزارها» مثل Studio نوتبوک‌LM است: ساخت جزوه، فلش‌کارت، آزمون، خلاصهٔ یک‌صفحه‌ای، نقشهٔ مفاهیم، واژه‌نامه، خط زمانی، سؤال‌های حل‌نشده، ترتیب مطالعه، صورت‌جلسه و خروجی؛ هر کارت آیکن و مداد سفارشی‌سازی دارد و شبکه دو ستونه است.');
+
+      let each51 = true, blur51 = true, close51 = true;
+      for(const tool of STUDIO_TOOLS){
+        document.querySelector('[data-studio-tool="'+tool.key+'"]').click();
+        const body51 = $('studioBody');
+        const field51 = tool.sec
+          ? !!body51.querySelector('#'+tool.sec) &&
+            STUDIO_TOOLS.filter(x=>x.sec && x.key !== tool.key)
+              .every(x=>!body51.querySelector('#'+x.sec))
+          : tool.key === 'handout'
+            ? !!body51.querySelector('#editorPanel') &&
+              !!body51.querySelector('#buildBtn') &&
+              !!body51.querySelector('#modeBar')
+            : tool.key === 'timeline'
+              ? !!body51.querySelector('#timelineBox')
+              : !!body51.querySelector('[data-studio-export="pdf"]');
+        blur51 = blur51 &&
+          getComputedStyle($('studioScrim')).backdropFilter.includes('blur');
+        each51 = each51 && $('studioScrim').classList.contains('show') &&
+          $('studioScrim').dataset.tool === tool.key && field51 &&
+          !$('toolsPane').hidden && $('chatPane').hidden;
+        $('studioCloseBtn').click();
+        close51 = close51 && !$('studioScrim').classList.contains('show') &&
+          currentTab() === 'tools' && !body51.children.length &&
+          (!tool.sec || !!$(tool.sec).closest('#toolsPanel'));
+      }
+      close51 = close51 && !!$('editorPanel').closest('#studioHome') &&
+        !!$('timelineBox').closest('#trustPanel') &&
+        !!$('modeBar').closest('#chatPane');
+      t('مرحلهٔ ۵۱: هر کارت فقط فیلد ساخت خودش را روی بلور باز می‌کند و بستنش به ابزارها برمی‌گردد',
+        each51 && blur51 && close51,
+        'هر ۱۱ کارت زده شد؛ هر بار فقط فیلد ساخت همان قابلیت داخل شیت بود، بقیهٔ صفحه پشت backdrop بلور ماند، تب شلوغ نشد و با بستن، بخش واقعی سر جایش برگشت و تب ابزارها فعال ماند. لمس واقعی روی گوشی مالک تست‌نشده است.');
+
+      document.querySelector('[data-studio-customize="flashcards"]').click();
+      await new Promise(r=>setTimeout(r,160));
+      const pencil51 = $('studioScrim').dataset.tool === 'flashcards' &&
+        $('studioBody').contains(document.activeElement);
+      closeStudioTool();
+
+      const parse51 =
+        parseLocalCommand('ابزارها رو باز کن').type === 'open_tool' &&
+        parseLocalCommand('خط زمانی رو نشون بده').tool === 'timeline' &&
+        parseLocalCommand('واژه‌نامه رو باز کن').tool === 'glossary' &&
+        parseLocalCommand('فلش‌کارت بساز').type === 'make_flashcards' &&
+        parseLocalCommand('جزوه همین جلسه رو محلی بساز').type === 'build_handout';
+      const prevKey51 = geminiKey, prevKeyAt51 = geminiKeyAt;
+      geminiKey = ''; geminiKeyAt = 0;
+      try{
+        setMode('plan');
+        const chatBefore51 = chatMessages.length;
+        const planBlock51 = await executeAppAction({type:'make_flashcards'},
+          'assistant', {userText:'فلش‌کارت بساز'});
+        const planOk51 = String(planBlock51).includes('فقط بپرس') &&
+          chatMessages.length === chatBefore51;
+        $('assistantModeBuild').click();
+        const modeSync51 = mode === 'build' &&
+          $('modeBuild').classList.contains('active') &&
+          $('assistantModeBuild').getAttribute('aria-pressed') === 'true';
+        const local51 = await executeAppAction({type:'build_handout', local:true},
+          'assistant', {userText:'جزوه همین جلسه رو محلی بساز'});
+        const handoutField51 = $('studioScrim').dataset.tool === 'handout' &&
+          !!$('studioBody').querySelector('#editorPanel') &&
+          $('handoutEditor').textContent.trim().length > 0 &&
+          chatMessages.length === chatBefore51 && !!local51;
+        closeStudioTool();
+        const flash51 = await executeAppAction({type:'make_flashcards'},
+          'assistant', {userText:'فلش‌کارت بساز'});
+        const flashField51 = $('studioScrim').dataset.tool === 'flashcards' &&
+          !!$('studioBody').querySelector('#flashSec') &&
+          String(flash51).includes('کلید Gemini') &&
+          chatMessages.length === chatBefore51;
+        closeStudioTool();
+        await executeAppAction({type:'open_tool', tool:'timeline'},
+          'assistant', {userText:'خط زمانی رو نشون بده'});
+        const openOk51 = $('studioScrim').dataset.tool === 'timeline' &&
+          !!$('studioBody').querySelector('#timelineBox');
+        closeStudioTool();
+        $('assistantBtn').click();
+        const assistantOk51 = $('assistantScrim').classList.contains('show') &&
+          !!$('assistantModePlan') && !!$('assistantModeBuild') &&
+          [...$('assistantChips').children]
+            .some(b=>b.textContent === 'فلش‌کارت بساز') &&
+          [...$('assistantChips').children]
+            .some(b=>b.textContent === 'ابزارها رو باز کن');
+        $('assistantScrim').classList.remove('show');
+        t('مرحلهٔ ۵۱: چت شناور فقط کنترل می‌کند؛ ساخت در فیلد خودش، Plan/Build و بدون حذف توسط AI',
+          pencil51 && parse51 && planOk51 && modeSync51 && handoutField51 &&
+          flashField51 && openOk51 && assistantOk51 &&
+          !APP_ACTION_TYPES.some(x=>/delete/.test(x)),
+          'مداد سفارشی‌سازی فیلد فلش‌کارت را با فوکوس روی ورودی‌اش باز کرد؛ فرمان چت ابزارها و خط زمانی و واژه‌نامه را باز می‌کند، در «فقط بپرس» ساخت فلش‌کارت رد شد، مود دستیار شناور با مود اصلی همگام است، جزوهٔ محلی در فیلد جزوه ساخته و دیده شد و فلش‌کارت فیلد خودش را باز کرد، بی‌آنکه پیام ساخت یا خروجی در لاگ چت بنشیند؛ اقدام حذفی برای AI وجود ندارد. ساخت واقعی با کلید Gemini روی گوشی مالک تست‌نشده است.' +
+          ' اجزا: مداد '+pencil51+'، فرمان '+parse51+'، Plan '+planOk51+
+          '، مود '+modeSync51+'، جزوه '+handoutField51+'، فلش‌کارت '+
+          flashField51+'، بازکردن '+openOk51+'، دستیار '+assistantOk51);
+      }finally{
+        geminiKey = prevKey51; geminiKeyAt = prevKeyAt51;
+        setMode(prevMode); closeStudioTool();
+      }
+      await deleteNotebookCascade(nb51.id);
+      await loadNotebooks();
+      if(prevNb51 && notebooks.some(n=>n.id === prevNb51))
+        await openNotebook(prevNb51);
+      else closeNotebook();
     }
 
     /* ۸) کارایی با دادهٔ بزرگ */
