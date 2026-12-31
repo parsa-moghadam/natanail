@@ -370,7 +370,7 @@ details.flash summary{cursor:pointer}
 .nb-card,.att-card,.tr-block,.list-item{content-visibility:auto;contain-intrinsic-size:auto 110px}
 @media print{
   body{background:#fff;color:#111;padding:0}
-  .topbar,.fab,.tabs,.head-actions,.sessions,#ragPanel,#offlineBar,#recoveryBar{display:none!important}
+  .topbar,.fab,.tabs,.sessions,.card-menu,.card-menu-btn,#offlineBar,#recoveryBar{display:none!important}
   .wrap{max-width:none;padding:0}
   .glass{background:#fff;border:0;box-shadow:none;backdrop-filter:none}
   .panel{break-inside:avoid}
@@ -1387,6 +1387,24 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
   .mic-orb{width:132px;height:132px}
   .mic-orb.recording{width:104px;height:104px}
 }
+
+/* مرحلهٔ ۵۰: سه‌نقطه روی کارت نوتبوک و کارت جلسه؛ منوی مشترک شناور */
+.nb-card{padding-inline-end:58px}
+.card-menu-btn{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;min-height:44px;
+  border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);
+  color:var(--text);font-size:20px;line-height:1;z-index:2}
+.card-menu-btn:active{transform:scale(.94)}
+.session-wrap{position:relative;flex:1 1 128px;max-width:230px;display:flex}
+.session-wrap .session-chip{flex:1;max-width:none;padding-inline-end:54px}
+.session-wrap .card-menu-btn{top:8px;inset-inline-end:8px}
+.card-menu{position:fixed;z-index:90;min-width:214px;padding:6px;border-radius:18px;
+  display:flex;flex-direction:column;gap:2px}
+.card-menu[hidden]{display:none}
+.card-menu-item{text-align:start;padding:12px 14px;border:0;border-radius:12px;background:transparent;
+  color:var(--text);font-size:14px;font-weight:700;min-height:44px;font-family:inherit}
+.card-menu-item:hover,.card-menu-item:focus-visible{background:rgba(255,255,255,.13);outline:none}
+.card-menu-item.danger{color:#ffb3c0}
+@media print{.card-menu,.card-menu-btn{display:none!important}}
 </style>
 </head>
 <body class="home-empty">
@@ -1436,40 +1454,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
         <p id="nbMeta">—</p>
       </div>
     </div>
-    <div class="head-actions">
-      <button class="chip-btn" id="accountBtn" type="button">⚙ تنظیمات</button>
-      <button class="chip-btn" id="editNbBtn" type="button">✎ ویرایش</button>
-      <button class="chip-btn" id="exportNbBtn" type="button">⬇ خروجی</button>
-      <button class="chip-btn danger" id="deleteNbBtn" type="button">حذف نوتبوک</button>
-    </div>
-
     <div class="sessions" id="sessionBar" role="group" aria-label="جلسه‌ها"></div>
-    <div class="head-actions" id="sessionActions">
-      <button class="chip-btn" id="renameSessionBtn" type="button">✎ تغییر نام جلسه</button>
-      <button class="chip-btn danger" id="deleteSessionBtn" type="button">حذف این جلسه</button>
-    </div>
-
-    <div class="panel glass" id="ragPanel">
-      <h3>🔎 جست‌وجو</h3>
-      <div class="row-flex" role="group" aria-label="بخش جست‌وجوی نوتبوک" style="margin-bottom:8px">
-        <span style="font-size:13px;font-weight:800">بخش:</span>
-        <button class="scope-btn active" id="ragScopeAll" type="button" aria-pressed="true">کل نوتبوک</button>
-        <button class="scope-btn" id="ragScopeSession" type="button" aria-pressed="false">همین جلسه</button>
-      </div>
-      <div class="search-row">
-        <input id="ragSearchInput" type="text" aria-label="جست‌وجو در این نوتبوک" placeholder="جست‌وجو…">
-        <button class="primary-btn" id="ragSearchBtn" type="button">جست‌وجو</button>
-        <button class="ghost-btn" id="ragRebuildBtn" type="button">بازسازی فهرست</button>
-      </div>
-      <p class="rag-status" id="ragStatus">…</p>
-      <div id="ragResults"></div>
-      <div class="row-flex" style="margin-top:12px">
-        <button class="ghost-btn" id="coverageBtn" type="button">✓ پوشش منابع</button>
-      </div>
-      <div id="coverageBox"></div>
-      <div id="timelineBox"></div>
-    </div>
-
     <div class="tabs glass" role="tablist" aria-label="بخش‌های جلسه" aria-orientation="horizontal">
       <button class="tab-btn active" id="tabRecord" type="button" role="tab" aria-selected="true" aria-controls="recordPane" tabindex="0" aria-keyshortcuts="Alt+1">🎙 ضبط و متن</button>
       <button class="tab-btn" id="tabChat" type="button" role="tab" aria-selected="false" aria-controls="chatPane" tabindex="-1" aria-keyshortcuts="Alt+2">💬 چت و جزوه</button>
@@ -1632,7 +1617,10 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
         <div id="trustBox"><p class="hint">بعد از ساخت جزوه اینجا میاد.</p></div>
         <div class="row-flex" style="margin-top:10px">
           <button class="primary-btn" id="localHandoutBtn" type="button">📄 جزوهٔ محلی</button>
+          <button class="ghost-btn" id="coverageBtn" type="button">✓ پوشش منابع</button>
         </div>
+        <div id="coverageBox"></div>
+        <div id="timelineBox"></div>
       </div>
       <div class="panel glass" id="editorPanel">
         <h3 id="editorTitle">فایل جزوه</h3>
@@ -1930,7 +1918,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     </div>
     
     <div class="about-body">
-      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage49 (3.44.0) · 2026-12-31</p>
+      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage50 (3.44.0) · 2026-12-31</p>
       <p class="hint" id="integrityNote"></p>
       <h3>تغییرات</h3>
       <p><b>مرحلهٔ ۴۹ — UI صفر.</b> پوسته برگشت به دموی اولیه؛ امکانات روی همون سوارن.</p>
@@ -1944,6 +1932,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
 
 <button class="fab" id="addBtn" type="button" aria-label="نوتبوک جدید">+</button>
 <button class="assistant-fab" id="assistantBtn" type="button" aria-label="دستیار کنترل اپ" aria-keyshortcuts="Alt+A">💬</button>
+<div class="card-menu glass" id="cardMenu" role="menu" aria-label="گزینه‌ها" hidden></div>
 
 <!-- Assistant: chat controls the app (safe actions only) -->
 <div class="scrim" id="assistantScrim" role="dialog" aria-modal="true" aria-labelledby="assistantTitle">
@@ -3752,7 +3741,63 @@ async function loadNotebooks(){
   renderNotebooks(); renderQuarantine(); renderBackupReminder();
 }
 const nbStatsCache = new Map();
+/* مرحلهٔ ۵۰: منوی سه‌نقطهٔ مشترک کارت نوتبوک و کارت جلسه.
+   دکمه‌های تنظیمات/ویرایش/خروجی/حذف نوتبوک و تغییر نام/حذف جلسه از
+   صفحه رفتند و فقط از همین منو روی خود کارت باز می‌شوند. */
+let cardMenuAnchor = null;
+function closeCardMenu(refocus){
+  const m = $('cardMenu'); if(!m || m.hidden) return;
+  m.hidden = true; m.innerHTML = '';
+  if(cardMenuAnchor){
+    cardMenuAnchor.setAttribute('aria-expanded', 'false');
+    if(refocus) cardMenuAnchor.focus({preventScroll:true});
+  }
+  cardMenuAnchor = null;
+}
+function openCardMenu(anchor, items){
+  const m = $('cardMenu');
+  if(cardMenuAnchor === anchor && !m.hidden){ closeCardMenu(); return; }
+  closeCardMenu();
+  cardMenuAnchor = anchor;
+  anchor.setAttribute('aria-expanded', 'true');
+  m.innerHTML = '';
+  items.forEach(it=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card-menu-item' + (it.danger ? ' danger' : '');
+    b.setAttribute('role', 'menuitem');
+    b.textContent = it.label;
+    b.addEventListener('click', ()=>{ closeCardMenu(); it.onClick(); });
+    m.append(b);
+  });
+  m.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  const mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - mh - 8)) + 'px';
+  m.style.left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)) + 'px';
+  const first = m.querySelector('.card-menu-item');
+  if(first) first.focus({preventScroll:true});
+}
+document.addEventListener('pointerdown', e=>{
+  const m = $('cardMenu');
+  if(m && !m.hidden && !m.contains(e.target) &&
+     !(cardMenuAnchor && cardMenuAnchor.contains(e.target))) closeCardMenu();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && !$('cardMenu').hidden) closeCardMenu(true);
+});
+$('cardMenu').addEventListener('keydown', e=>{
+  const items = [...$('cardMenu').querySelectorAll('.card-menu-item')];
+  const i = items.indexOf(document.activeElement);
+  if(e.key === 'ArrowDown'){ e.preventDefault(); (items[i+1] || items[0]).focus(); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); (items[i-1] || items[items.length-1]).focus(); }
+  else if(e.key === 'Home'){ e.preventDefault(); items[0].focus(); }
+  else if(e.key === 'End'){ e.preventDefault(); items[items.length-1].focus(); }
+});
+window.addEventListener('resize', ()=>closeCardMenu());
+window.addEventListener('scroll', ()=>closeCardMenu(), true);
 async function renderNotebooks(){
+  closeCardMenu();
   const fk = focusKeyIn($('nbGrid'));
   const tok = ++homeToken;
   const q = $('searchInput').value.trim();
@@ -3796,8 +3841,27 @@ async function renderNotebooks(){
       '<span>آخرین تغییر: '+esc(jalaliDate(new Date(nb.updatedAt||nb.createdAt).toISOString()))+'</span></div>';
     card.setAttribute('aria-label', 'بازکردن نوتبوک «'+nb.title+'» — '+
       nbSessions+' جلسه، '+nbSegments+' تکهٔ صوتی');
+    const nbMenu = document.createElement('button');
+    nbMenu.type = 'button'; nbMenu.className = 'card-menu-btn nb-menu-btn';
+    nbMenu.textContent = '⋮'; nbMenu.dataset.fkey = 'nbmenu-' + nb.id;
+    nbMenu.setAttribute('aria-label', 'گزینه‌های نوتبوک «' + nb.title + '»');
+    nbMenu.setAttribute('aria-haspopup', 'menu');
+    nbMenu.setAttribute('aria-expanded', 'false');
+    nbMenu.addEventListener('click', e=>{
+      e.stopPropagation();
+      openCardMenu(nbMenu, [
+        {label:'⚙ تنظیمات', onClick:()=>openAccount()},
+        {label:'✎ ویرایش', onClick:()=>editNotebook(nb)},
+        {label:'⬇ خروجی', onClick:()=>exportNotebook(nb)},
+        {label:'حذف نوتبوک', danger:true, onClick:()=>deleteNotebook(nb)}
+      ]);
+    });
+    card.append(nbMenu);
     card.addEventListener('click', ()=>openNotebook(nb.id));
-    card.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openNotebook(nb.id); } });
+    card.addEventListener('keydown', e=>{
+      if(e.target !== card) return;
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openNotebook(nb.id); }
+    });
     frag.append(card);
   }
   if(list.length > nbShown)
@@ -4060,7 +4124,7 @@ async function openNotebook(id){
   view.classList.remove('view-in'); void view.offsetWidth; view.classList.add('view-in');
   renderNbHead(); renderSessionBar(); renderMarkerButtons();
   setTab('record'); setMode('plan'); setScope('session');
-  renderChat(); renderTools(); renderCorrections(); renderPriorities(); renderRagStatus(); renderTimeline();
+  renderChat(); renderTools(); renderCorrections(); renderPriorities(); renderTimeline();
   if(sessions.length) await selectSession(sessions[sessions.length-1].id);
   /* نمایهٔ تازه با هر بازکردن از نو ساخته نمی‌شود؛ فقط وقتی نیست یا
      داده عوض شده (scheduleIndexRebuild) بازسازی می‌شود. */
@@ -4084,26 +4148,27 @@ function closeNotebook(){
   loadNotebooks(); window.scrollTo({top:0});
 }
 $('backBtn').addEventListener('click', closeNotebook);
-$('editNbBtn').addEventListener('click', ()=>{
-  if(!curNb) return;
-  editingNbId = curNb.id; $('nbFormTitle').textContent = 'ویرایش نوتبوک';
+function editNotebook(nb){
+  if(!nb) return;
+  editingNbId = nb.id; $('nbFormTitle').textContent = 'ویرایش نوتبوک';
   $('nbSaveBtn').textContent = 'ذخیرهٔ تغییرات';
   $('nbSaveNoRecBtn').hidden = true;
   $('nbFormHint').textContent = '';
   $('nbOptional').open = true;
-  $('nbTitleInput').value = curNb.title; $('nbSubjectInput').value = curNb.subject;
-  $('nbTypeInput').value = curNb.type || 'class';
+  $('nbTitleInput').value = nb.title; $('nbSubjectInput').value = nb.subject;
+  $('nbTypeInput').value = nb.type || 'class';
   $('nbScrim').classList.add('show');
-});
-$('deleteNbBtn').addEventListener('click', ()=>{
-  if(!curNb) return;
+}
+function deleteNotebook(nb){
+  if(!nb) return;
   if(recording){ toast('وسط ضبطی؛ اول ضبط را تمام کن، بعد حذف کن.'); return; }
   if(asrBusy || asrStarting){ toast('وسط تبدیل صدا هستی؛ اول تبدیل را تمام یا لغو کن، بعد حذف کن تا تکه‌ای برنگردد.'); return; }
   if(chatBusy){ toast('چت/ساخت جزوه در جریان است؛ صبر کن تمام شود، بعد حذف کن.'); return; }
   askConfirm('حذف نوتبوک؟',
-    'نوتبوک «'+curNb.title+'» با همهٔ جلسه‌ها، صداها، متن‌ها، پیوست‌ها، چت، جزوه‌ها و ابزارهایش برای همیشه حذف می‌شود. اگر پشتیبان نداری، اول پشتیبان بگیر.',
+    'نوتبوک «'+nb.title+'» با همهٔ جلسه‌ها، صداها، متن‌ها، پیوست‌ها، چت، جزوه‌ها و ابزارهایش برای همیشه حذف می‌شود. اگر پشتیبان نداری، اول پشتیبان بگیر.',
     async ()=>{
-      const id = curNb.id;
+      const id = nb.id;
+      const wasCur = !!(curNb && curNb.id === id);
       for(const s of await getByIndex('segments','notebookId',id)) await delOne('segments', s.id);
       for(const s of await getByIndex('sessions','notebookId',id)){
         for(const m of await getByIndex('markers','sessionId',s.id)) await delOne('markers', m.id);
@@ -4114,23 +4179,41 @@ $('deleteNbBtn').addEventListener('click', ()=>{
       await delOne('extras', id);
       await delOne('extras', indexRecordId(id));
       await delOne('chats', id); await delOne('notebooks', id);
-      toast('نوتبوک حذف شد.'); closeNotebook();
+      toast('نوتبوک حذف شد.');
+      if(wasCur) closeNotebook(); else loadNotebooks();
     });
-});
+}
 
 /* ============ Sessions ============ */
 function renderSessionBar(){
+  closeCardMenu();
   const bar = $('sessionBar'); const fk = focusKeyIn(bar); bar.innerHTML = '';
   const visible = sessions.slice(0, sessShown);
   if(curSession && !visible.some(x=>x.id===curSession.id)) visible.push(curSession);
   visible.forEach(s=>{
+    const wrap = document.createElement('div'); wrap.className = 'session-wrap';
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'session-chip' + (curSession && s.id===curSession.id ? ' active' : '');
     if(curSession && s.id===curSession.id) b.setAttribute('aria-current','true');
     b.dataset.fkey = 'sess-'+s.id;
     b.innerHTML = '<b>'+esc(s.title)+'</b><span>'+esc(jalaliDate(s.date))+'</span>';
     b.addEventListener('click', ()=>{ if(recording){ toast('اول ضبط را تمام کن، بعد جلسه را عوض کن.'); return; } selectSession(s.id); });
-    bar.append(b);
+    const menu = document.createElement('button');
+    menu.type = 'button'; menu.className = 'card-menu-btn session-menu-btn';
+    menu.textContent = '⋮';
+    menu.dataset.sessionMenu = s.id; menu.dataset.fkey = 'sessmenu-'+s.id;
+    menu.setAttribute('aria-label', 'گزینه‌های جلسهٔ «'+s.title+'»');
+    menu.setAttribute('aria-haspopup', 'menu');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('click', e=>{
+      e.stopPropagation();
+      openCardMenu(menu, [
+        {label:'✎ تغییر نام جلسه', onClick:()=>renameSession(s)},
+        {label:'حذف این جلسه', danger:true, onClick:()=>deleteSession(s)}
+      ]);
+    });
+    wrap.append(b, menu);
+    bar.append(wrap);
   });
   if(sessions.length > sessShown){
     const more = document.createElement('button');
@@ -4208,7 +4291,7 @@ async function sessionFormSubmit(){
     const s = sessions.find(x=>x.id===editingSessionId);
     if(s){ s.title = title; s.date = date; s.participants = participants; s.agenda = agenda; await put('sessions', s); }
     $('sessionScrim').classList.remove('show');
-    renderSessionBar(); updateScopeHint(); toast('جلسه ویرایش شد.');
+    renderSessionBar(); renderTimeline(); updateScopeHint(); toast('جلسه ویرایش شد.');
   } else {
     const s = {id:uid(), notebookId:curNb.id, title, date, participants, agenda, asrLang:notebookAsrKey(curNb), createdAt:Date.now()};
     await put('sessions', s); sessions.push(s); await touchNotebook();
@@ -4216,23 +4299,24 @@ async function sessionFormSubmit(){
     await selectSession(s.id); toast('«'+title+'» به نوتبوک اضافه شد.');
   }
 }
-$('renameSessionBtn').addEventListener('click', ()=>{
-  if(!curSession) return;
-  editingSessionId = curSession.id; $('sessionFormTitle').textContent = 'ویرایش جلسه';
-  $('sessionTitleInput').value = curSession.title; $('sessionDateInput').value = curSession.date;
-  $('sessionPeopleInput').value = curSession.participants || '';
-  $('sessionAgendaInput').value = curSession.agenda || '';
+function renameSession(sess){
+  if(!sess) return;
+  editingSessionId = sess.id; $('sessionFormTitle').textContent = 'ویرایش جلسه';
+  $('sessionTitleInput').value = sess.title; $('sessionDateInput').value = sess.date;
+  $('sessionPeopleInput').value = sess.participants || '';
+  $('sessionAgendaInput').value = sess.agenda || '';
   $('sessionScrim').classList.add('show');
-});
-$('deleteSessionBtn').addEventListener('click', ()=>{
-  if(!curSession) return;
+}
+function deleteSession(sess){
+  if(!sess) return;
   if(sessions.length === 1){ toast('نوتبوک دست‌کم یک جلسه لازم دارد.'); return; }
   if(recording){ toast('اول ضبط را تمام کن.'); return; }
   if(asrBusy || asrStarting){ toast('وسط تبدیل صدا هستی؛ اول تبدیل را تمام یا لغو کن، بعد جلسه را حذف کن.'); return; }
   askConfirm('حذف جلسه؟',
-    '«'+curSession.title+'» با صداها، متن، نشانه‌ها، پیوست‌ها و جزوهٔ همین جلسه برای همیشه حذف می‌شود. جزوهٔ کل نوتبوک سر جایش می‌ماند. اگر پشتیبان نداری، اول از «تنظیمات» پشتیبان بگیر.',
+    '«'+sess.title+'» با صداها، متن، نشانه‌ها، پیوست‌ها و جزوهٔ همین جلسه برای همیشه حذف می‌شود. جزوهٔ کل نوتبوک سر جایش می‌ماند. اگر پشتیبان نداری، اول از «تنظیمات» پشتیبان بگیر.',
     async ()=>{
-      const id = curSession.id;
+      const id = sess.id;
+      const wasCur = !!(curSession && curSession.id === id);
       for(const g of await getByIndex('segments','sessionId',id)) await delOne('segments', g.id);
       for(const m of await getByIndex('markers','sessionId',id)) await delOne('markers', m.id);
       for(const a of await getByIndex('attachments','sessionId',id)) await delOne('attachments', a.id);
@@ -4240,9 +4324,11 @@ $('deleteSessionBtn').addEventListener('click', ()=>{
       await delOne('sessions', id);
       sessions = sessions.filter(s=>s.id!==id); await touchNotebook();
       toast('جلسه حذف شد.');
-      await selectSession(sessions[sessions.length-1].id);
+      if(wasCur) await selectSession(sessions[sessions.length-1].id);
+      else renderSessionBar();
+      renderTimeline();
     });
-});
+}
 
 /* ============ Tabs ============ */
 function setTab(which){
@@ -9554,7 +9640,7 @@ async function rebuildIndex(reason){
     clearIndexDirty(targetNbId);
     await put('extras', {id:indexRecordId(targetNbId),
       index:persistedIndexCopy(targetExtras.index)});
-    renderRagStatus(); renderTimeline();
+    renderTimeline();
   }catch(e){
     /* شکست ساخت، کثیفی را پاک نمی‌کند تا دفعهٔ بعد دوباره ساخته شود */
     markIndexDirty(targetNbId);
@@ -9585,19 +9671,6 @@ function flushDirtyIndex(){
   syncIndexDirtyFor();
   if(curNb && indexIsDirty(curNb.id) && !indexBusyNow())
     scheduleIndexRebuild();
-}
-function renderRagStatus(){
-  const el = $('ragStatus'); if(!el) return;
-  const idx = extras && extras.index;
-  if(!idx || !idx.chunks || !idx.chunks.length){
-    el.textContent = 'چیزی برای جست‌وجو نیست.';
-    return;
-  }
-  const typeNames = {transcript:'متن جلسه',attachment:'پیوست',marker:'نشانه',glossary:'واژه‌نامه',
-    handout:'جزوه',decision:'تصمیم',action:'اقدام',risk:'ریسک',followup:'پیگیری',unresolved:'سؤال باز','session-meta':'دستور جلسه'};
-  el.textContent = '✓ جست‌وجو آماده‌ست: '+idx.chunks.length+' تکه · '+
-    new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})
-      .format(new Date(idx.builtAt));
 }
 /* نمایهٔ معکوس در حافظه: جست‌وجو فقط تکه‌های نامزد را می‌سنجد، نه همهٔ
    نوتبوک را؛ با دادهٔ بزرگ هم پاسخ فوری می‌ماند. روی خود نمایهٔ ذخیره‌شده
@@ -9856,79 +9929,6 @@ async function jumpToChunk(c){
   }
   $('transcriptArea').scrollIntoView({behavior:scrollBehavior(), block:'start'});
 }
-let ragScope = 'all';
-function ragOnlySessionId(){
-  return ragScope === 'session' && curSession ? curSession.id : null;
-}
-function renderRagResults(results, query){
-  const box = $('ragResults'); box.innerHTML = '';
-  announce(results.length
-    ? results.length+' نتیجه در این نوتبوک پیدا شد.'
-    : 'در منابع این دامنه چیزی پیدا نشد.');
-  const groups = queryGroups(query);
-  if(!results.length){
-    const inSession = ragScope === 'session';
-    box.append(emptyNext('چیزی پیدا نشد.',
-      [...(inSession ? [{label:'جست‌وجو در کل نوتبوک', primary:true, onClick:()=>{
-          setRagScope('all'); $('ragSearchBtn').click(); }}] : []),
-       {label:'بازسازی فهرست', primary:!inSession, onClick:async ()=>{
-          await rebuildIndex('جست‌وجوی خالی');
-          renderRagResults(ragSearch(query, 12, ragOnlySessionId()), query); }},
-       {label:'پاک‌کردن جست‌وجو', onClick:()=>{ $('ragSearchInput').value=''; box.innerHTML=''; $('ragSearchInput').focus(); }}]));
-    return;
-  }
-  results.forEach(r=>{
-    const c = r.chunk;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'result-row';
-    const hints = [];
-    if(r.fuzzy) hints.push('نزدیک‌ترین شکل واژه');
-    if(r.matched < r.total) hints.push('بخشی از عبارت');
-    if(c.unread) hints.push('متن پیوست خوانده نشده');
-    b.innerHTML = '<b>['+esc(c.label)+']</b>' +
-      (hints.length ? ' <span class="hint">('+hints.join(' · ')+')</span>' : '') +
-      '<span>'+snippetHtml(c.text, groups, r.terms)+'</span>';
-    b.addEventListener('click', ()=>jumpToChunk(c));
-    box.append(b);
-  });
-}
-function setRagScope(next){
-  ragScope = next === 'session' ? 'session' : 'all';
-  $('ragScopeAll').classList.toggle('active', ragScope === 'all');
-  $('ragScopeSession').classList.toggle('active', ragScope === 'session');
-  $('ragScopeAll').setAttribute('aria-pressed', String(ragScope === 'all'));
-  $('ragScopeSession').setAttribute('aria-pressed', String(ragScope === 'session'));
-}
-$('ragScopeAll').addEventListener('click', ()=>{
-  setRagScope('all');
-  if($('ragSearchInput').value.trim()) $('ragSearchBtn').click();
-});
-$('ragScopeSession').addEventListener('click', ()=>{
-  setRagScope('session');
-  if($('ragSearchInput').value.trim()) $('ragSearchBtn').click();
-});
-$('ragSearchBtn').addEventListener('click', async ()=>{
-  const q = $('ragSearchInput').value.trim();
-  if(!q){ toast('اول عبارت جست‌وجو را بنویس.'); return; }
-  if(!queryGroups(q).length){
-    toast('این عبارت فقط واژهٔ عمومی است؛ اسم مفهوم، عدد یا اصطلاح را بنویس.'); return;
-  }
-  await ensureFreshIndex('جست‌وجو');
-  renderRagResults(ragSearch(q, 12, ragOnlySessionId()), q);
-});
-$('ragSearchInput').addEventListener('keydown', e=>{
-  if(e.key === 'Enter'){ e.preventDefault(); $('ragSearchBtn').click(); }
-});
-const debouncedRag = debounce(async ()=>{
-  const q = $('ragSearchInput').value.trim();
-  if(q.length < 2 || !extras) return;
-  await ensureFreshIndex('جست‌وجو');
-  if($('ragSearchInput').value.trim() === q)
-    renderRagResults(ragSearch(q, 12, ragOnlySessionId()), q);
-}, 320);
-$('ragSearchInput').addEventListener('input', debouncedRag);
-$('ragRebuildBtn').addEventListener('click', async ()=>{
-  await rebuildIndex('دستی'); toast('فهرست جست‌وجو بازسازی شد؛ حالا دوباره جست‌وجو کن.');
-});
 async function renderTimeline(){
   const box = $('timelineBox'); if(!box || !curNb) return;
   if(!sessions.length){ box.innerHTML = ''; return; }
@@ -16251,11 +16251,11 @@ async function serializeNotebook(nbRaw){
   clean.checksum = await notebookChecksum(clean);
   return clean;
 }
-$('exportNbBtn').addEventListener('click', async ()=>{
-  if(!curNb) return;
+async function exportNotebook(nb){
+  if(!nb) return;
   toast('در حال ساخت فایل نوتبوک…');
   let data;
-  try{ data = await serializeNotebook(curNb); }
+  try{ data = await serializeNotebook(nb); }
   catch(e){ toast(friendlyError(e, 'فایل نوتبوک ساخته نشد')); return; }
   const blob = new Blob([JSON.stringify(data)],{type:'application/json'});
   if(blob.size > 400*1024*1024){
@@ -16268,13 +16268,13 @@ $('exportNbBtn').addEventListener('click', async ()=>{
       droppedText(data.droppedRecords)+' اصلشان روی دستگاه مانده و در فهرست موردهای خرابِ تنظیمات دیده می‌شوند. فایل ناقص دانلود شود؟');
     if(!go){ toast('خروجی نوتبوک لغو شد؛ قدم بعدی: اول فهرست موردهای خراب را در تنظیمات چک کن.'); return; }
   }
-  saveBlob(blob, exportFileName(curNb.title,'natanail.json'));
+  saveBlob(blob, exportFileName(nb.title,'natanail.json'));
   rememberChecksums([data.checksum]);
   /* خروجی یک نوتبوک، پشتیبان همه نیست و یادآوری بقیه را ساکت نمی‌کند */
   if(notebooks.length <= 1 && !data.droppedRecords) markBackupDone();
   toast('فایل نوتبوک دانلود شد. توجه: این فایل رمزگذاری نشده و همهٔ متن و صدای نوتبوک را دارد؛ جایی امن نگهش دار.'+
     (notebooks.length > 1 ? ' بقیهٔ نوتبوک‌ها در این فایل نیستند و یادآوری پشتیبان برای آن‌ها می‌ماند.' : ''));
-});
+}
 function droppedText(dropped){
   const names = {sessions:'جلسه', segments:'تکهٔ صدا', attachments:'پیوست',
     markers:'نشانه', handouts:'جزوه', missingBlobs:'فایل صدا/پیوست گمشده'};
@@ -17741,7 +17741,6 @@ function openAccount(){
   }).catch(()=>{});
   $('accountScrim').classList.add('show');
 }
-$('accountBtn').addEventListener('click', openAccount);
 $('cfgSaveBtn').addEventListener('click', ()=>{
   const raw = $('cfgAnnUrl').value.trim();
   const url = normalizeAnnUrl(raw);
@@ -18288,11 +18287,12 @@ document.addEventListener('keydown', e=>{
   const typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable;
   if(action === 'search'){
     e.preventDefault();
-    if(curNb && !$('nbView').hidden &&
-       !$('ragSearchInput').getClientRects().length) setTab('record');
-    const target = curNb && !$('nbView').hidden &&
-      $('ragSearchInput').getClientRects().length
-      ? $('ragSearchInput') : $('searchInput');
+    /* کارت جست‌وجوی داخل نوتبوک حذف شد؛ جست‌وجو در خانه و سراسری است */
+    if(curNb && !$('nbView').hidden){
+      if(recording){ toast('وسط ضبطی؛ برای جست‌وجو اول ضبط را تمام کن.'); return; }
+      closeNotebook();
+    }
+    const target = $('searchInput');
     if(target && target.getClientRects().length){
       target.focus(); target.select && target.select();
     }
@@ -19337,40 +19337,33 @@ async function executeAppActionInner(a, source, opts){
         const q = String(a.query || '').trim().slice(0,200);
         if(!q) return actionResult('چه چیزی را جست‌وجو کنم؟ مثلاً بگو «دنبال انتگرال بگرد».');
         const inNotebook = !!curNb;
-        if(inNotebook){
-          setTab('record'); $('ragSearchInput').value = q; $('ragSearchBtn').click();
-        }else{
-          $('searchInput').value = q;
-          $('searchInput').dispatchEvent(new Event('input'));
-        }
+        if(inNotebook && recording)
+          return actionResult('وسط ضبطی؛ برای جست‌وجو اول ضبط را تمام کن تا مقصد صدا قاطی نشود.');
+        if(inNotebook) closeNotebook();
+        $('searchInput').value = q;
+        $('searchInput').dispatchEvent(new Event('input'));
         const card = registerActionCard({
           type:a.type, title:'جست‌وجوی «'+q+'»',
-          note:inNotebook ? 'در همین نوتبوک، با ارجاع جلسه و دقیقه.' : 'در همهٔ نوتبوک‌ها.',
+          note:'در همهٔ نوتبوک‌ها، با ارجاع جلسه و دقیقه.',
           notebookId:prevNbId, sessionId:prevSessionId, tab:'record', query:q,
           openLabel:'دیدن نتیجه‌ها', undoLabel:'پاک‌کردن جست‌وجو'
         }, {
           open:async ()=>{
-            if(inNotebook && prevNbId){
-              if(!curNb || curNb.id !== prevNbId) await openNotebook(prevNbId);
-              setTab('record'); $('ragSearchInput').value = q; $('ragSearchBtn').click();
-            }else{
-              if(curNb) closeNotebook();
-              $('searchInput').value = q;
-              $('searchInput').dispatchEvent(new Event('input'));
-            }
+            if(curNb) closeNotebook();
+            $('searchInput').value = q;
+            $('searchInput').dispatchEvent(new Event('input'));
           },
           undo:async ()=>{
-            const input30 = inNotebook ? $('ragSearchInput') : $('searchInput');
-            if(input30.value !== q){
+            if($('searchInput').value !== q){
               toast('جست‌وجوی تازه‌تری در کادر است؛ برگرداندن کارت قدیمی آن را پاک نمی‌کند.');
               return false;
             }
-            if(inNotebook){ $('ragSearchInput').value=''; $('ragResults').innerHTML=''; }
-            else{ $('searchInput').value=''; $('searchInput').dispatchEvent(new Event('input')); }
+            $('searchInput').value='';
+            $('searchInput').dispatchEvent(new Event('input'));
             return true;
           }
         });
-        return actionResult('🔎 جست‌وجوی «'+q+'» '+(inNotebook ? 'در همین نوتبوک' : 'در همهٔ نوتبوک‌ها')+' انجام شد.', card);
+        return actionResult('🔎 جست‌وجوی «'+q+'» در همهٔ نوتبوک‌ها انجام شد.', card);
       }
       case 'start_recording': {
         if(recording) return actionResult('● همین حالا دارد ضبط می‌شود.');
@@ -19605,7 +19598,7 @@ async function executeAppActionInner(a, source, opts){
         }
         if(!curNb) return actionResult('اول یک نوتبوک باز کن.');
         if(kind === 'نوتبوک' || kind === 'notebook'){
-          $('exportNbBtn').click();
+          await exportNotebook(curNb);
           const card = registerActionCard({
             type:a.type, title:'فایل همین نوتبوک آماده شد',
             notebookId:curNb.id, sessionId:curSession && curSession.id, tab:'chat',
@@ -21514,7 +21507,7 @@ async function runSelfTests(){
       getComputedStyle($('offlineBar')).position === 'static' &&
       parseFloat(getComputedStyle($('storageLine2')).paddingInlineStart) <= 1 &&
       parseFloat(getComputedStyle($('annBtn')).minHeight) >= 44 &&
-      parseFloat(getComputedStyle($('accountBtn')).minHeight) >= 44 &&
+      parseFloat(getComputedStyle(document.querySelector('.session-menu-btn')).minHeight) >= 44 &&
       contrast10 >= 4.5 && reducedCss10 &&
       !!emptyProbe10.querySelector('button') &&
       friendlyError(new TypeError('Failed to fetch')).includes('اینترنت') &&
@@ -22232,8 +22225,8 @@ async function runSelfTests(){
       ragSearch('کانولوشن', 5, 's15a').length === 0 &&
       ragSearch('کانولوشن', 5).length >= 2 &&
       ragSearch('گرادیان نزولی', 5, 's15a').every(r=>r.chunk.sessionId === 's15a') &&
-      !!$('ragScopeAll') && !!$('ragScopeSession'),
-      'در دامنهٔ جلسهٔ ۱ نه پیوست جلسهٔ ۲ می‌آید نه واژه‌نامهٔ بی‌جلسه نه جزوهٔ کامل؛ دامنهٔ جست‌وجوی نوتبوک هم کل نوتبوک/همین جلسه دارد و جست‌وجوی سراسری جدا در خانه است.');
+      !$('ragPanel') && !$('ragSearchInput'),
+      'در دامنهٔ جلسهٔ ۱ نه پیوست جلسهٔ ۲ می‌آید نه واژه‌نامهٔ بی‌جلسه نه جزوهٔ کامل؛ کارت جست‌وجوی داخل نوتبوک حذف شده و موتور جست‌وجوی منابع برای چت و جست‌وجوی سراسری خانه سر جایش است.');
     t('مرحلهٔ ۱۵: غلط تایپی و پیشوند هم به منبع می‌رسد',
       ragSearch('کانولوش', 5).length > 0 &&
       ragSearch('گرادیانن نزولی', 5).length > 0,
@@ -23399,7 +23392,7 @@ async function runSelfTests(){
       const politeOk = $('srPolite').textContent.includes('اعلام آزمایشی');
       announce('خطای آزمایشی مرحلهٔ بیست‌وسه', true);
       await new Promise(r=>setTimeout(r, 90));
-      const spamFree = ['globalResults','ragResults','selfTestResults',
+      const spamFree = ['globalResults','selfTestResults',
         'liveHealth','asrStatus','langSummary','langInstallBanner']
         .every(id=>!$(id).hasAttribute('aria-live')) &&
         $('chatLog').getAttribute('aria-live') === 'off' &&
@@ -24595,12 +24588,13 @@ async function runSelfTests(){
       }
       const searchRes30 = await executeAppAction(
         {type:'search', query:'واژهٔیکتایخودآزمایی'}, 'chat', {userText:'دنبال واژه بگرد'});
-      $('ragSearchInput').value = 'جست‌وجوی تازهٔ کاربر';
+      $('searchInput').value = 'جست‌وجوی تازهٔ کاربر';
       const searchCard30 = searchRes30.card;
       const searchUndo30 = searchCard30 && actionCardRegistry.get(searchCard30.id);
       const searchUndone30 = searchUndo30 ? await searchUndo30.handlers.undo() : true;
-      const searchKept30 = $('ragSearchInput').value === 'جست‌وجوی تازهٔ کاربر';
-      $('ragSearchInput').value = ''; $('ragResults').innerHTML = '';
+      const searchKept30 = $('searchInput').value === 'جست‌وجوی تازهٔ کاربر' &&
+        !$('ragSearchInput');
+      $('searchInput').value = ''; $('globalResults').innerHTML = '';
       t('مرحلهٔ ۳۰: برگرداندن کارت کهنه ویرایش تازه را نمی‌پوشاند',
         itemKept30 && itemUndone30 === false && searchKept30 && searchUndone30 === false,
         'اقدام انجام‌شده با کارت قدیمی برداشته نشد و جست‌وجوی تازهٔ کاربر با برگرداندن کارت جست‌وجوی قبلی پاک نشد.');
@@ -27115,12 +27109,12 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۴۳: بازشدن مستقیم بدون لاگین و با نشانی پیش‌فرض واقعی اطلاعیه',
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
-        !!$('addBtn') && !!$('accountBtn') && !!$('settingsGuideBtn') &&
+        !!$('addBtn') && !$('accountBtn') && !!$('settingsGuideBtn') &&
         !!$('homeView') &&
         $('cfgAnnUrl').value === annUrl() &&
         !$('cfgAnnUrl').value.includes('example.com') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری'),
-        'صفحه مستقیم به نوتبوک‌ها و بعلاوهٔ گرد و تنظیمات داخل نوتبوک و راهنما باز است، فرم لاگین و جوین اجباری و قفل عضویت نیست، نشانی اطلاعیه همان نشانی پیش‌فرض واقعی مالک یا انتخاب صریح خود کاربر است و نشانی نمونهٔ ساختگی در کار نیست؛ کارت کانال اختیاری است.');
+        'صفحه مستقیم به نوتبوک‌ها و بعلاوهٔ گرد و تنظیمات از سه‌نقطهٔ روی کارت نوتبوک و راهنما باز است، فرم لاگین و جوین اجباری و قفل عضویت نیست، نشانی اطلاعیه همان نشانی پیش‌فرض واقعی مالک یا انتخاب صریح خود کاربر است و نشانی نمونهٔ ساختگی در کار نیست؛ کارت کانال اختیاری است.');
 
       const mkNb43 = async (title, subject, type)=>{
         const nb = {id:uid(), title:title+' '+stamp, subject, type,
@@ -27383,15 +27377,15 @@ async function runSelfTests(){
         markers.length === 1 && attachments.length === 1,
         'بعد از بستن کامل نوتبوک و خواندن فهرست از صفر جلسه‌ها و متن خام و اصلاح‌شده و پیوست و نشانه و جزوه و کارت و چت عیناً برگشتند. رفرش و کشته‌شدن واقعی صفحه روی گوشی مالک جدا تست‌نشده است.');
 
-      const topBtns43 = ['addBtn','accountBtn','apiBtn']
-        .map(id=>$(id)).filter(Boolean);
+      const topBtns43 = [$('addBtn'),
+        document.querySelector('.session-menu-btn'), $('apiBtn')].filter(Boolean);
       t('مرحلهٔ ۴۳: چیدمان موبایل بدون سرریز افقی و هدف لمسی کافی',
         document.documentElement.dir === 'rtl' &&
         document.documentElement.scrollWidth <=
           document.documentElement.clientWidth + 1 &&
         topBtns43.length === 3 &&
         topBtns43.every(b=>parseFloat(getComputedStyle(b).minHeight) >= 42),
-        'جهت صفحه راست‌به‌چپ است، سرریز افقی در همین عرض مرورگر نیست و بعلاوهٔ گرد و تنظیمات و کلید هدف لمسی دست‌کم ۴۲ پیکسلی دارند. نور و دست واقعی سر کلاس روی گوشی مالک جدا تست‌نشده است.');
+        'جهت صفحه راست‌به‌چپ است، سرریز افقی در همین عرض مرورگر نیست و بعلاوهٔ گرد و سه‌نقطهٔ جلسه و کلید هدف لمسی دست‌کم ۴۲ پیکسلی دارند. نور و دست واقعی سر کلاس روی گوشی مالک جدا تست‌نشده است.');
 
       for(const id43 of [class43.id, meet43.id, restored43 && restored43.id])
         if(id43) await deleteNotebookCascade(id43);
@@ -27433,7 +27427,7 @@ async function runSelfTests(){
       const sampleClean44 = sanitizeAnnouncements(sampleData44);
       t('مرحلهٔ ۴۴: بازشدن مستقیم بدون لاگین و نمونهٔ پیام با نسخهٔ جاری و بدون نشانی ساختگی',
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage49') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage50') &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         !$('cfgAnnUrl').value.includes('example.com') &&
@@ -27609,8 +27603,8 @@ async function runSelfTests(){
         $('modeBuild').textContent.includes('جزوه بساز'),
         'خطای پرشدن حافظه قدم بعدی پشتیبان و کم‌کردن دستی فایل بزرگ را می‌گوید و حذف خودکار ندارد؛ حاشیهٔ استاد جدا شناخته می‌شود، متن خام دست نمی‌خورد و فرمان حذف جزوه از چت اجرا نمی‌شود. رفرش و قطع اینترنت واقعی وسط ضبط و ساخت روی گوشی مالک جدا تست‌نشده است.');
 
-      const topBtns44 = ['addBtn','accountBtn','apiBtn']
-        .map(id=>$(id)).filter(Boolean);
+      const topBtns44 = [$('addBtn'),
+        document.querySelector('.session-menu-btn'), $('apiBtn')].filter(Boolean);
       t('مرحلهٔ ۴۴: دودآزمون موبایل و قالب اصلی و کنترل چت و زبان پیش‌فرض',
         document.documentElement.dir === 'rtl' &&
         document.documentElement.scrollWidth <=
@@ -27976,7 +27970,7 @@ async function runSelfTests(){
       t('مرحلهٔ ۴۷: قالب اصلی و Plan و Build و کنترل چت و زبان ماندند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage49') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage50') &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide' &&
         (parseLocalCommands('یه نوتبوک برای تست ناتانائیل درست کن')[0]||{}).type ===
           'create_notebook' &&
@@ -28008,11 +28002,11 @@ async function runSelfTests(){
         form48 = $('nbScrim').classList.contains('show') &&
           !!$('nbTitleInput') && !!$('nbSaveNoRecBtn');
         $('nbScrim').classList.remove('show');
-        settings48 = !!$('accountBtn').closest('#nbView') &&
+        settings48 = !$('accountBtn') &&
           !!$('apiBtn').closest('#accountScrim') &&
           !!$('importBtn').closest('#accountScrim') &&
           !!$('annBtn').closest('#accountScrim');
-        $('accountBtn').click();
+        openAccount();
         settings48 = settings48 && $('accountScrim').classList.contains('show');
         $('accountScrim').classList.remove('show');
       }finally{
@@ -28022,7 +28016,7 @@ async function runSelfTests(){
       }
       t('مرحلهٔ ۴۸: حالت خالی فقط بعلاوهٔ گرد وسط صفحه است و کارت‌های حذف‌شده نیستند',
         onlyPlus48 && form48 && settings48,
-        'در حالت خالی جست‌وجو و خط حافظه و تبلیغ و بنرها و دستیار پنهان‌اند و فقط بعلاوهٔ گرد بزرگ وسط صفحه می‌ماند؛ کارت بالای صفحه و کارت بزرگ شروع و دکمهٔ ضبط سریع در صفحه نیستند، زدن بعلاوه فرم ساخت نوتبوک قبلی را باز می‌کند و تنظیمات از داخل نوتبوک و کلید و ورود فایل و اطلاعیه‌ها از داخل تنظیمات در دسترس‌اند. لمس واقعی روی گوشی مالک تست‌نشده است.');
+        'در حالت خالی جست‌وجو و خط حافظه و تبلیغ و بنرها و دستیار پنهان‌اند و فقط بعلاوهٔ گرد بزرگ وسط صفحه می‌ماند؛ کارت بالای صفحه و کارت بزرگ شروع و دکمهٔ ضبط سریع در صفحه نیستند، زدن بعلاوه فرم ساخت نوتبوک قبلی را باز می‌کند و تنظیمات از سه‌نقطهٔ روی کارت نوتبوک و کلید و ورود فایل و اطلاعیه‌ها از داخل تنظیمات در دسترس‌اند. لمس واقعی روی گوشی مالک تست‌نشده است.');
 
       const clone48 = document.body.cloneNode(true);
       clone48.querySelectorAll('script,style,#selfTestResults,#chatLog,' +
@@ -28055,10 +28049,119 @@ async function runSelfTests(){
         getComputedStyle(document.body).fontFamily.includes('Tahoma') &&
         document.title.includes('ناتانائیل') &&
         !document.querySelector('.topbar') && !$('homeEmpty') &&
-        !!$('accountBtn').closest('#nbView') &&
+        !$('accountBtn') && !$('ragPanel') &&
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide',
-        'بعلاوهٔ شیشه‌ای ۸۸ پیکسلی و میکروفون بنفش/صورتی و نارنجی دمو و فونت Tahoma برگشتند؛ کارت بالای صفحه و کارت شروع برنگشتند، تنظیمات داخل نوتبوک است و Plan و Build و کنترل چت و فارسی+انگلیسی پیش‌فرض سر جایشان‌اند. دیدن روی گوشی مالک تست‌نشده است.');
+        'بعلاوهٔ شیشه‌ای ۸۸ پیکسلی و میکروفون بنفش/صورتی و نارنجی دمو و فونت Tahoma برگشتند؛ کارت بالای صفحه و کارت شروع برنگشتند، تنظیمات روی سه‌نقطهٔ کارت نوتبوک است و Plan و Build و کنترل چت و فارسی+انگلیسی پیش‌فرض سر جایشان‌اند. دیدن روی گوشی مالک تست‌نشده است.');
+    }
+
+    /* مرحلهٔ ۵۰: کارت جست‌وجو و دکمه‌های صفحه حذف؛ سه‌نقطه روی جلسه و نوتبوک */
+    {
+      const gone50 = ['accountBtn','editNbBtn','exportNbBtn','deleteNbBtn',
+        'renameSessionBtn','deleteSessionBtn','sessionActions','ragPanel',
+        'ragSearchInput','ragSearchBtn','ragScopeAll','ragScopeSession',
+        'ragStatus','ragResults','ragRebuildBtn'].every(id=>!$(id));
+      t('مرحلهٔ ۵۰: کارت جست‌وجو و دکمه‌های تنظیمات/ویرایش/خروجی/حذف و تغییر نام/حذف جلسه از صفحه حذف شدند',
+        gone50 && !!$('coverageBtn').closest('#trustPanel') &&
+        !!$('timelineBox').closest('#trustPanel') && !!$('cardMenu'),
+        'داخل نوتبوک دیگر کارت جست‌وجو و دکمه‌های بالای صفحه و زیر کارت جلسه نیستند؛ پوشش منابع و خط زمانی که داخل همان کارت بودند به «اعتماد جزوه» رفتند تا حذف نشوند و موتور جست‌وجوی منابع برای چت و جست‌وجوی سراسری خانه ماند.');
+
+      if(curNb) closeNotebook();
+      const nb50 = {id:uid(), title:'خودآزمایی سه‌نقطه '+stamp,
+        subject:'مرحلهٔ ۵۰', type:'class', asrLang:DEFAULT_ASR_KEY,
+        createdAt:Date.now(), updatedAt:Date.now()};
+      const nb50b = {id:uid(), title:'خودآزمایی سه‌نقطه حذف '+stamp,
+        subject:'مرحلهٔ ۵۰', type:'class', asrLang:DEFAULT_ASR_KEY,
+        createdAt:Date.now()+1, updatedAt:Date.now()+1};
+      tempIds.push(nb50.id, nb50b.id);
+      await put('notebooks', nb50); await put('notebooks', nb50b);
+      const s50a = {id:uid(), notebookId:nb50.id, title:'جلسهٔ ۱ سه‌نقطه',
+        date:'2026-12-31', asrLang:DEFAULT_ASR_KEY, participants:'',
+        agenda:'', createdAt:Date.now()};
+      const s50b = {id:uid(), notebookId:nb50.id, title:'جلسهٔ ۲ سه‌نقطه',
+        date:'2026-12-31', asrLang:DEFAULT_ASR_KEY, participants:'',
+        agenda:'', createdAt:Date.now()+1};
+      await put('sessions', s50a); await put('sessions', s50b);
+      await put('extras', defaultExtras(nb50.id));
+      await loadNotebooks();
+      const wait50 = async fn=>{
+        for(let i=0;i<40;i++){ if(fn()) return true;
+          await new Promise(r=>setTimeout(r,100)); }
+        return fn();
+      };
+      const nbMenuBtn50 = ()=>document.querySelector(
+        '.nb-card[data-open="'+nb50.id+'"] .nb-menu-btn');
+      await wait50(()=>!!nbMenuBtn50());
+      const menuLabels50 = ()=>[...document.querySelectorAll(
+        '#cardMenu .card-menu-item')].map(b=>b.textContent.trim());
+      const clickMenu50 = label=>{
+        const item = [...document.querySelectorAll('#cardMenu .card-menu-item')]
+          .find(b=>b.textContent.trim() === label);
+        if(item) item.click();
+        return !!item;
+      };
+      let nbMenu50 = false, nbEdit50 = false, nbSettings50 = false,
+        nbDelete50 = false;
+      if(nbMenuBtn50()){
+        nbMenuBtn50().click();
+        nbMenu50 = !$('cardMenu').hidden &&
+          JSON.stringify(menuLabels50()) === JSON.stringify(
+            ['⚙ تنظیمات','✎ ویرایش','⬇ خروجی','حذف نوتبوک']) &&
+          !(curNb && curNb.id === nb50.id);
+        clickMenu50('✎ ویرایش');
+        nbEdit50 = $('nbScrim').classList.contains('show') &&
+          editingNbId === nb50.id &&
+          $('nbTitleInput').value === nb50.title;
+        $('nbScrim').classList.remove('show'); editingNbId = null;
+        nbMenuBtn50().click();
+        clickMenu50('⚙ تنظیمات');
+        nbSettings50 = $('accountScrim').classList.contains('show');
+        $('accountScrim').classList.remove('show');
+        const delBtn50 = document.querySelector(
+          '.nb-card[data-open="'+nb50b.id+'"] .nb-menu-btn');
+        if(delBtn50){
+          delBtn50.click();
+          clickMenu50('حذف نوتبوک');
+          nbDelete50 = await wait50(()=>true) &&
+            await (async()=>{
+              for(let i=0;i<40;i++){
+                if(!(await getOne('notebooks', nb50b.id))) return true;
+                await new Promise(r=>setTimeout(r,100));
+              }
+              return false;
+            })();
+        }
+      }
+      t('مرحلهٔ ۵۰: سه‌نقطهٔ روی کارت نوتبوک تنظیمات و ویرایش و خروجی و حذف همان نوتبوک را باز می‌کند',
+        nbMenu50 && nbEdit50 && nbSettings50 && nbDelete50,
+        'زدن سه‌نقطه روی کارت نوتبوک در فهرست، بدون بازکردن نوتبوک، هر چهار گزینه را آورد؛ ویرایش فرم همان نوتبوک را با اسم خودش باز کرد، تنظیمات باز شد و حذف نوتبوک دوم از همان منو با تأیید واقعاً از دیتابیس پاکش کرد. خروجی در منو هست و دانلود واقعی‌اش در خودآزمایی زده نشد.');
+
+      await openNotebook(nb50.id);
+      const sessMenuBtn50 = id=>document.querySelector(
+        '.session-menu-btn[data-session-menu="'+id+'"]');
+      let sessMenu50 = false, sessRename50 = false, sessDelete50 = false;
+      if(sessMenuBtn50(s50b.id)){
+        sessMenuBtn50(s50b.id).click();
+        sessMenu50 = !$('cardMenu').hidden &&
+          JSON.stringify(menuLabels50()) === JSON.stringify(
+            ['✎ تغییر نام جلسه','حذف این جلسه']);
+        clickMenu50('✎ تغییر نام جلسه');
+        sessRename50 = $('sessionScrim').classList.contains('show') &&
+          editingSessionId === s50b.id &&
+          $('sessionTitleInput').value === s50b.title;
+        $('sessionScrim').classList.remove('show'); editingSessionId = null;
+        /* حذف جلسهٔ غیرجاری از سه‌نقطهٔ خودش؛ جلسهٔ جاری سر جایش می‌ماند */
+        sessMenuBtn50(s50a.id).click();
+        clickMenu50('حذف این جلسه');
+        for(let i=0;i<40 && sessions.some(x=>x.id===s50a.id);i++)
+          await new Promise(r=>setTimeout(r,100));
+        sessDelete50 = !sessions.some(x=>x.id===s50a.id) &&
+          !(await getOne('sessions', s50a.id)) &&
+          curSession && curSession.id === s50b.id;
+      }
+      t('مرحلهٔ ۵۰: سه‌نقطهٔ روی کارت هر جلسه تغییر نام و حذف همان جلسه را باز می‌کند',
+        sessMenu50 && sessRename50 && sessDelete50,
+        'روی کارت جلسه سه‌نقطه آمد و با کلیک فقط تغییر نام و حذف باز شد؛ تغییر نام فرم همان جلسه را آورد و حذف جلسهٔ ۱ از سه‌نقطهٔ خودش با تأیید واقعاً پاکش کرد، درحالی‌که جلسهٔ جاری دست نخورد. لمس واقعی روی گوشی مالک تست‌نشده است.');
     }
 
     /* ۸) کارایی با دادهٔ بزرگ */
