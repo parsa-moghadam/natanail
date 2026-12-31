@@ -1971,9 +1971,10 @@ html.a11y-motion .to-text-dots span{animation:none;opacity:.85}
     </div>
     
     <div class="about-body">
-      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage53 (3.44.0) · 2026-12-31</p>
+      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage54 (3.45.0) · 2026-12-31</p>
       <p class="hint" id="integrityNote"></p>
       <h3>تغییرات</h3>
+      <p><b>مرحلهٔ ۵۴ — To text خودش نصب می‌کنه.</b> با زدن To text بستهٔ فارسی+انگلیسی خودکار دانلود و نصب می‌شه و همون تکه‌ها تبدیل می‌شن؛ زبان هر تکه خودکار فارسی یا انگلیسی تشخیص داده می‌شه و خطای واقعی گفته می‌شه.</p>
       <p><b>مرحلهٔ ۵۳ — ویس و فایل.</b> ضبط و انتخاب زبان حذف شد؛ فقط دو کادر دریافت و To text، پیش‌نمایش بلوری با خروجی و ادیت با AI.</p>
       <p><b>مرحلهٔ ۵۱ — ابزارها.</b> کارت دو ستونه؛ ساخت هر قابلیت در فیلد خودش، چت شناور فقط کنترل می‌کند.</p>
       <p><b>مرحلهٔ ۴۹ — UI صفر.</b> پوستهٔ دموی اولیه؛ خالی فقط بعلاوهٔ گرد.</p>
@@ -5311,7 +5312,8 @@ const ASR_AUX = [
   {path:'web/tinyasr-relaxed.wasm', size:881201, sha:'3d6aa0b1d14b37eb779ebe31992eedd6fef8f47e', label:'بخش تبدیل صدا'},
   {path:'web/tinyasr.wasm', size:885977, sha:'6c9551ff018670cd817e98622a7c37583d1b3834', label:'بخش جایگزین تبدیل صدا'},
   {path:'models/silero_vad.onnx.gz', size:1936861, sha:'a7c248644718ed29544de783889463a292995045', label:'تشخیص سکوت و گفتار'},
-  {path:'models/tinypar.tpar.gz', size:714848, sha:'32979b5bb15f2d83da7d5de3a78cd2c402d41011', label:'نشانه‌گذاری tinypar'}
+  {path:'models/tinypar.tpar.gz', size:714848, sha:'32979b5bb15f2d83da7d5de3a78cd2c402d41011', label:'نشانه‌گذاری tinypar'},
+  {path:'models/tinylid.bin.gz', size:3878012, sha:'80dfd7679551ab9c2e8e4319e77810aeadea3dd8', label:'تشخیص زبان فارسی/انگلیسی'}
 ];
 const ASR_LANG_INDEX = {};
 ASR_PACKS.forEach(p=>p.langs.forEach(l=>{ ASR_LANG_INDEX[l.key] = {...l, pack:p}; }));
@@ -5438,21 +5440,80 @@ function packMatchesFilter(filter, state){
   return true;
 }
 function packUrl(p){ return ASR_BASE + 'models/' + p.id + '.tzf.gz'; }
-async function asrCache(){ return caches.open('tinyasr'); }
-async function asrPartialCache(){ return caches.open('tinyasr-partial'); }
+async function asrCache(){
+  try{ return await caches.open('tinyasr'); }catch(e){ return null; }
+}
+async function asrPartialCache(){
+  try{ return await caches.open('tinyasr-partial'); }catch(e){ return null; }
+}
+/* مرحلهٔ ۵۴: روی فایل دانلودیِ گوشی (content://) کش مرورگر ممکن است اصلاً
+   در دسترس نباشد و بستهٔ زبان هیچ‌جا نمی‌نشست؛ آن‌وقت فایل‌های بسته در
+   IndexedDB خود اپ ذخیره می‌شوند تا To text روی همان فایل هم کار کند.
+   این رکوردها وارد پشتیبان نوتبوک‌ها نمی‌شوند. */
+const asrIdbKey = (kind, url)=>'__asr_'+kind+'__'+url;
+async function asrIdbGet(kind, url){
+  try{
+    const rec = await getOne('extras', asrIdbKey(kind, url));
+    return rec && rec.bytes ? rec : null;
+  }catch(e){ return null; }
+}
+async function asrIdbPut(kind, url, bytes, sha){
+  await idb('extras','readwrite', st=>st.put({id:asrIdbKey(kind, url),
+    bytes:new Uint8Array(bytes), size:bytes.length, sha:String(sha || '')}));
+}
+async function asrIdbDelete(kind, url){
+  try{ await delOne('extras', asrIdbKey(kind, url)); return true; }
+  catch(e){ return false; }
+}
+async function asrStorePut(kind, url, bytes, sha){
+  const cache = kind === 'partial' ? await asrPartialCache() : await asrCache();
+  if(cache){
+    try{ await cache.put(url, cacheResponseFor(bytes, sha)); return; }
+    catch(e){ /* کش جا نداد یا در دسترس نیست؛ IndexedDB امتحان می‌شود */ }
+  }
+  await asrIdbPut(kind, url, bytes, sha);
+}
+async function asrStoreDelete(kind, url){
+  let gone = false;
+  const cache = kind === 'partial' ? await asrPartialCache() : await asrCache();
+  if(cache){ try{ gone = await cache.delete(url); }catch(e){} }
+  if(await asrIdbDelete(kind, url)) gone = true;
+  return gone;
+}
+async function asrStoreResponse(kind, url){
+  const cache = kind === 'partial' ? await asrPartialCache() : await asrCache();
+  if(cache){
+    try{ const hit = await cache.match(url); if(hit) return hit; }catch(e){}
+  }
+  const rec = await asrIdbGet(kind, url);
+  return rec ? cacheResponseFor(rec.bytes, rec.sha) : null;
+}
 async function cachedResponse(url){
-  try{ const c = await asrCache(); return await c.match(url); }
+  try{ return await asrStoreResponse('file', url); }
   catch(e){ return null; }
 }
 async function partialSize(url){
   try{
-    const c = await asrPartialCache();
-    const hit = await c.match(url);
+    const hit = await asrStoreResponse('partial', url);
     if(!hit) return 0;
     const len = Number(hit.headers.get('x-handout-size'));
     if(len > 0) return len;
     return (await hit.clone().blob()).size;
   }catch(e){ return 0; }
+}
+/* مرحلهٔ ۵۴: تصمیم خالص دکمهٔ To text؛ بسته نیست یعنی خودش دانلود و نصب
+   می‌شود، بدون انتخاب زبان و بدون تأیید جدا. آفلاین یعنی خطای روشن. */
+function toTextInstallDecision(plan, online){
+  if(plan && plan.alreadyInstalled) return 'ready';
+  if(!online) return 'offline';
+  return 'install';
+}
+/* جزئیات فنی واقعی خطای تبدیل، کوتاه و بدون نشانی/راز، کنار پیام فارسی
+   می‌آید تا «آماده نشد» کلی تنها حرف اپ نباشد. */
+function asrErrorDetailText(detail){
+  return redactSecrets(String(detail || ''))
+    .replace(/https?:\/\/\S+/gi, 'نشانی اینترنتی')
+    .replace(/\s+/g, ' ').trim().slice(0, 180);
 }
 /* «نصب‌شده» فقط وجود در کش نیست؛ اگر اندازهٔ اعلام‌شدهٔ فایل کش با منبع
    یکی نیست، فایل بریده/خراب است و نصب‌شده حساب نمی‌شود تا تعمیر ممکن شود.
@@ -5618,8 +5679,7 @@ async function confirmPackInstall(pack, entry, opts){
 async function downloadResumable(url, expectedSize, expectedSha, onProgress, opts){
   opts = opts || {};
   const signal = opts.signal || null;
-  const cache = await asrCache();
-  const hit = await cache.match(url);
+  const hit = await asrStoreResponse('file', url);
   if(hit){
     const cached = new Uint8Array(await hit.arrayBuffer());
     if(await validatePackBytes({size:expectedSize, sha:expectedSha}, cached)){
@@ -5628,22 +5688,21 @@ async function downloadResumable(url, expectedSize, expectedSha, onProgress, opt
     }
     /* کش خراب «نصب‌شده» نیست؛ فقط همین فایل مدل کنار می‌رود و سالم
        دوباره می‌آید. این مسیر فقط از نصب/تعمیر صریح کاربر صدا زده می‌شود. */
-    await cache.delete(url).catch(()=>{});
+    await asrStoreDelete('file', url);
   }
-  const partialCache = await asrPartialCache();
   let chunks = [], offset = 0;
-  const partial = await partialCache.match(url);
+  const partial = await asrStoreResponse('partial', url);
   if(partial){
     const buf = new Uint8Array(await partial.arrayBuffer());
     if(buf.length === expectedSize &&
        await validatePackBytes({size:expectedSize, sha:expectedSha}, buf)){
-      await cache.put(url, cacheResponseFor(buf, expectedSha));
-      await partialCache.delete(url).catch(()=>{});
+      await asrStorePut('file', url, buf, expectedSha);
+      await asrStoreDelete('partial', url);
       if(onProgress) onProgress(1, expectedSize);
       return buf;
     }
     if(buf.length && buf.length < expectedSize){ chunks = [buf]; offset = buf.length; }
-    else if(buf.length) await partialCache.delete(url).catch(()=>{});
+    else if(buf.length) await asrStoreDelete('partial', url);
   }
   const assemble = ()=>{
     const all = new Uint8Array(offset);
@@ -5655,10 +5714,10 @@ async function downloadResumable(url, expectedSize, expectedSha, onProgress, opt
     if(offset > expectedSize){
       /* فایل بزرگ‌تر از منبع خراب است؛ نگه‌داشتنش «ادامه» را هم خراب
          می‌کند و حجم ناقص را از حجم کل بیشتر نشان می‌دهد. */
-      await partialCache.delete(url).catch(()=>{});
+      await asrStoreDelete('partial', url);
       return;
     }
-    try{ await partialCache.put(url, cacheResponseFor(assemble(), '')); }
+    try{ await asrStorePut('partial', url, assemble(), ''); }
     catch(e){ /* اگر خود حافظه پر است، خطای اصلی دانلود گفته می‌شود */ }
   };
   const cancelled = ()=>signal && signal.aborted;
@@ -5701,13 +5760,13 @@ async function downloadResumable(url, expectedSize, expectedSha, onProgress, opt
         }
         restarted = true;
         chunks = []; offset = 0;
-        await partialCache.delete(url).catch(()=>{});
+        await asrStoreDelete('partial', url);
         continue;
       }
     }
     if(res.status === 416 && offset && !restarted){
       restarted = true; chunks = []; offset = 0;
-      await partialCache.delete(url).catch(()=>{});
+      await asrStoreDelete('partial', url);
       continue;
     }
     if(!res.ok && res.status !== 206){
@@ -5768,16 +5827,16 @@ async function downloadResumable(url, expectedSize, expectedSha, onProgress, opt
   }
   const all = assemble(); chunks = [];
   if(!(await validatePackBytes({size:expectedSize, sha:expectedSha}, all))){
-    await partialCache.delete(url).catch(()=>{});
+    await asrStoreDelete('partial', url);
     throw new Error('فایل دانلودشده با حجم یا بررسی سالم‌بودن منبع جور نیست و نصب نشد؛ دوباره «نصب» را بزن تا سالم بیاید.');
   }
   try{
-    await cache.put(url, cacheResponseFor(all, expectedSha));
+    await asrStorePut('file', url, all, expectedSha);
   }catch(e){
     await savePartial().catch(()=>{});
     throw new Error('فایل سالم رسید ولی در حافظهٔ مرورگر جا نشد؛ پشتیبان بگیر و فضا آزاد کن، بعد دوباره نصب کن.');
   }
-  await partialCache.delete(url).catch(()=>{});
+  await asrStoreDelete('partial', url);
   if(onProgress) onProgress(1, expectedSize);
   return all;
 }
@@ -5978,17 +6037,16 @@ async function removePack(pack){
     return n > 0 ? n : fallback;
   };
   try{
-    const c = await asrCache(), pc = await asrPartialCache();
     const packBytes = await declaredSize(packUrl(pack), pack.size);
-    if(await c.delete(packUrl(pack))) freed += packBytes;
+    if(await asrStoreDelete('file', packUrl(pack))) freed += packBytes;
     const partial = partialPackBytes.get(pack.id) || 0;
-    if(await pc.delete(packUrl(pack)).catch(()=>false)) freed += partial;
+    if(await asrStoreDelete('partial', packUrl(pack))) freed += partial;
     if(plan.removeAux){
       for(const aux of ASR_AUX){
         const auxBytes = await declaredSize(ASR_BASE+aux.path, aux.size);
         const auxPartial = await partialSize(ASR_BASE+aux.path);
-        if(await c.delete(ASR_BASE+aux.path)) freed += auxBytes;
-        if(await pc.delete(ASR_BASE+aux.path).catch(()=>false)) freed += auxPartial;
+        if(await asrStoreDelete('file', ASR_BASE+aux.path)) freed += auxBytes;
+        if(await asrStoreDelete('partial', ASR_BASE+aux.path)) freed += auxPartial;
       }
       auxInstalledBytes = 0; auxPartialBytes = 0;
     }
@@ -6014,10 +6072,7 @@ async function removePartialPack(pack){
     return false;
   }
   const bytes = partialPackBytes.get(pack.id) || await partialSize(packUrl(pack));
-  try{
-    const pc = await asrPartialCache();
-    await pc.delete(packUrl(pack));
-  }catch(e){}
+  try{ await asrStoreDelete('partial', packUrl(pack)); }catch(e){}
   partialPackBytes.delete(pack.id);
   if(pack.id === 'en-fa' && !installedPackIds.has(pack.id))
     defaultPackNotice = 'فایل ناقص بستهٔ پیش‌فرض حذف شد؛ نصب بعدی از اول می‌آید و هیچ متن و صدایی حذف نشد.';
@@ -6038,10 +6093,9 @@ async function removeSharedAsrEngine(){
   }
   let freed = 0;
   try{
-    const c = await asrCache(), pc = await asrPartialCache();
     for(const aux of ASR_AUX){
-      if(await c.delete(ASR_BASE+aux.path)) freed += aux.size;
-      await pc.delete(ASR_BASE+aux.path).catch(()=>{});
+      if(await asrStoreDelete('file', ASR_BASE+aux.path)) freed += aux.size;
+      await asrStoreDelete('partial', ASR_BASE+aux.path);
     }
   }catch(e){}
   auxInstalledBytes = 0; auxPartialBytes = 0;
@@ -6139,78 +6193,206 @@ $('langInstallCancelBtn').addEventListener('click', cancelPackInstall);
 $('langInstallActionBtn').addEventListener('click', async ()=>{
   const entry = ASR_LANG_INDEX[DEFAULT_ASR_KEY];
   defaultPackAttempted = false; defaultPackCancelled = false;
-  if(await confirmPackInstall(entry.pack, entry)){
-    defaultPackNotice = '';
-    await installPack(entry.pack, null, {storageConfirmed:true});
-  }
+  defaultPackNotice = '';
+  await installPack(entry.pack, null, {storageConfirmed:true});
   renderLangInstallBanner();
 });
 /* انتخاب زبان و مدیر زبان‌ها حذف شدند. */
 
 function asrWorkerMain(){
-  let x, models = 0, ready, loadedModel = '';
+  /* مرحلهٔ ۵۴: worker هرگز دانلود نمی‌کند؛ بستهٔ فارسی+انگلیسی را دکمهٔ
+     To text خودکار دانلود و نصب می‌کند و worker فقط از روی دستگاه
+     می‌خواند (کش مرورگر، و اگر روی فایل دانلودی در دسترس نبود IndexedDB).
+     زبان هر تکه با tinylid بین فارسی و انگلیسی تشخیص داده می‌شود، فایل‌ها
+     یکی‌یکی باز و نسخهٔ جاوااسکریپتی‌شان همان لحظه رها می‌شود تا اوج حافظه
+     روی گوشی کم‌حافظه پایین بیاید، و اگر نسخهٔ سریع بخش تبدیل روی گوشی
+     ترکید، یک بار با نسخهٔ ساده از نو امتحان می‌شود. */
+  let x = null, models = 0, ready = null, loadedModel = '';
+  let wasmKind = '', wasmBytes = null;
+  let lidX = null, lid = 0, lidReady = null;
   const mem = ()=>new Uint8Array(x.memory.buffer);
   const str = p=>{ if(!p) return ''; const m = mem(); let e = p; while(m[e]) e++;
     return new TextDecoder().decode(m.slice(p,e)); };
-  const put = b=>{ const p = x.tinyasr_alloc(b.length); mem().set(b,p); return [p,b.length]; };
+  const put = b=>{
+    const p = x.tinyasr_alloc(b.length);
+    if(!p) throw new Error('حافظهٔ گوشی برای مدل گفتار جا نداد؛ اپ‌های دیگر رو ببند و دوباره To text رو بزن. صدا سر جایشه.');
+    mem().set(b,p); return [p,b.length];
+  };
   const free = ([p,n])=>x.tinyasr_dealloc(p,n);
   async function get(url){
-    /* مرحلهٔ ۲۰: worker هرگز دانلود نمی‌کند. نصب فقط از مدیر زبان‌ها با
-       تأیید حجم/حافظه، پیشرفت، ادامه و چک‌سام انجام می‌شود؛ کش خالی یعنی
-       خطای روشن، نه دانلود پنهان وسط تبدیل. */
     try{
       const cache = await caches.open('tinyasr');
       const hit = await cache.match(url);
       if(hit) return await hit.arrayBuffer();
     }catch(_){}
-    throw new Error('بستهٔ زبان روی دستگاه نیست یا پاک شده است؛ دوباره To text رو بزن تا نصبش کنه. تبدیل خودش هیچ دانلودی شروع نکرد و صدا سر جایش است.');
-  }
-  const unzip = b=>{ const h = new Uint8Array(b,0,2);
-    return h[0]===31 && h[1]===139
-      ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
-  async function load(base, model){
-    let wasm = null;
     try{
-      wasm = await get(base+'web/tinyasr-relaxed.wasm');
-      if(!WebAssembly.validate(wasm)) wasm = null;
-    }catch(_){ wasm = null; }
-    /* بخش تبدیل اصلی اگر از کش پاک یا خراب شده باشد، بخش تبدیل جایگزینِ روی
-       دستگاه امتحان می‌شود؛ worker باز هم هیچ دانلودی نمی‌کند. */
-    if(!wasm) wasm = await get(base+'web/tinyasr.wasm');
-    x = (await WebAssembly.instantiate(wasm,{env:{now:()=>performance.now()/1000}})).instance.exports;
-    const files = [model+'.tzf.gz','silero_vad.onnx.gz','tinypar.tpar.gz'];
-    const parts = (await Promise.all(files.map(f=>get(base+'models/'+f).then(unzip))))
-      .map(b=>put(new Uint8Array(b)));
-    const err = x.tinyasr_alloc(512); mem()[err] = 0;
-    models = x.tinyasr_load(parts[0][0],parts[0][1],parts[1][0],parts[1][1],err,512);
-    if(!models) throw new Error('بستهٔ زبان روی دستگاه خوانا نیست؛ دوباره To text رو بزن. صدا سر جایش است و دانلودی خودکار شروع نشد.');
-    x.tinyasr_set_para(models, parts[2][0], parts[2][1], err, 512);
-    parts.forEach(free); free([err,512]);
+      const rec = await new Promise((resolve, reject)=>{
+        const req = indexedDB.open('handout-db');
+        req.onsuccess = ()=>{
+          try{
+            const g = req.result.transaction('extras','readonly')
+              .objectStore('extras').get('__asr_file__'+url);
+            g.onsuccess = ()=>resolve(g.result || null);
+            g.onerror = ()=>reject(g.error);
+          }catch(e){ reject(e); }
+        };
+        req.onerror = ()=>reject(req.error);
+      });
+      if(rec && rec.bytes)
+        return rec.bytes.buffer.slice(rec.bytes.byteOffset,
+          rec.bytes.byteOffset + rec.bytes.byteLength);
+    }catch(_){}
+    throw new Error('بستهٔ فارسی+انگلیسی روی گوشی نیست؛ اینترنت رو وصل کن و دوباره To text رو بزن تا خودش دانلود و نصب بشه. صدا سر جایشه.');
+  }
+  const unzip = async b=>{
+    const h = new Uint8Array(b,0,2);
+    if(!(h[0] === 31 && h[1] === 139)) return b;
+    return new Response(new Blob([b]).stream()
+      .pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  };
+  async function loadFile(base, path){
+    const raw = await get(base + path);
+    return new Uint8Array(await unzip(raw));
+  }
+  async function load(base, model, kind){
+    const wasm = await get(base +
+      (kind === 'plain' ? 'web/tinyasr.wasm' : 'web/tinyasr-relaxed.wasm'));
+    if(kind !== 'plain' && !WebAssembly.validate(wasm))
+      return load(base, model, 'plain');
+    wasmBytes = wasm; wasmKind = kind;
+    x = (await WebAssembly.instantiate(wasm,
+      {env:{now:()=>performance.now()/1000}})).instance.exports;
+    let vadBytes = await loadFile(base, 'models/silero_vad.onnx.gz');
+    const vadPart = put(vadBytes); vadBytes = null;
+    let modelBytes = await loadFile(base, 'models/'+model+'.tzf.gz');
+    const modelPart = put(modelBytes); modelBytes = null;
+    const err = x.tinyasr_alloc(512);
+    if(!err) throw new Error('حافظهٔ گوشی برای مدل گفتار جا نداد؛ اپ‌های دیگر رو ببند و دوباره To text رو بزن. صدا سر جایشه.');
+    mem()[err] = 0;
+    models = x.tinyasr_load(modelPart[0], modelPart[1],
+      vadPart[0], vadPart[1], err, 512);
+    const loadErr = models ? '' : str(err);
+    free(modelPart); free(vadPart);
+    if(!models){
+      free([err,512]);
+      throw new Error('بستهٔ زبان روی گوشی خوانا نیست؛ دوباره To text رو بزن تا تعمیرش کنه. صدا سر جایشه.' +
+        (loadErr ? ' ('+loadErr+')' : ''));
+    }
+    try{
+      let paraBytes = await loadFile(base, 'models/tinypar.tpar.gz');
+      const paraPart = put(paraBytes); paraBytes = null;
+      x.tinyasr_set_para(models, paraPart[0], paraPart[1], err, 512);
+      free(paraPart);
+    }catch(_){ /* نشانه‌گذاری اختیاری است؛ نبودنش تبدیل را نمی‌کشد */ }
+    free([err,512]);
     loadedModel = model;
+  }
+  async function detectLang(base, pcm){
+    try{
+      if(!lidReady) lidReady = (async()=>{
+        lidX = (await WebAssembly.instantiate(wasmBytes,
+          {env:{now:()=>performance.now()/1000}})).instance.exports;
+        const lmem = ()=>new Uint8Array(lidX.memory.buffer);
+        let lidBytes = await loadFile(base, 'models/tinylid.bin.gz');
+        const lidLen = lidBytes.length;
+        const p = lidX.tinylid_alloc(lidLen);
+        if(!p) throw new Error('lid alloc');
+        lmem().set(lidBytes, p); lidBytes = null;
+        lid = lidX.tinylid_load(p, lidLen);
+        lidX.tinylid_dealloc(p, lidLen);
+        if(!lid) throw new Error('lid load');
+        let vadBytes = await loadFile(base, 'models/silero_vad.onnx.gz');
+        const vp = lidX.tinylid_alloc(vadBytes.length);
+        if(vp){
+          lmem().set(vadBytes, vp);
+          lidX.tinylid_set_vad(lid, vp, vadBytes.length);
+          lidX.tinylid_dealloc(vp, vadBytes.length);
+        }
+        vadBytes = null;
+      })();
+      await lidReady;
+      const sample = pcm.length > 16000*60 ? pcm.subarray(0, 16000*60) : pcm;
+      const a = lidX.tinylid_alloc(sample.length*4);
+      if(!a) return 'fa';
+      new Float32Array(lidX.memory.buffer, a, sample.length).set(sample);
+      const candBytes = new TextEncoder().encode('fa,en\0');
+      const c = lidX.tinylid_alloc(candBytes.length);
+      new Uint8Array(lidX.memory.buffer).set(candBytes, c);
+      const out = lidX.tinylid_alloc(32), pout = lidX.tinylid_alloc(4);
+      const rc = lidX.tinylid_detect(lid, a, sample.length, c, out, 32, pout);
+      let lang = '';
+      if(rc === 1){
+        const m = new Uint8Array(lidX.memory.buffer);
+        let e = out; while(m[e]) e++;
+        lang = new TextDecoder().decode(m.slice(out, e));
+      }
+      lidX.tinylid_dealloc(a, sample.length*4);
+      lidX.tinylid_dealloc(c, candBytes.length);
+      lidX.tinylid_dealloc(out, 32);
+      lidX.tinylid_dealloc(pout, 4);
+      return lang === 'en' ? 'en' : 'fa';
+    }catch(_){ return 'fa'; }
+  }
+  async function transcribe(base, model, lang, pcm, onProgress){
+    await (ready || (ready = load(base, model, 'relaxed')
+      .catch(e=>{ ready = null; throw e; })));
+    const useLang = lang === 'fa+en' ? await detectLang(base, pcm)
+      : (lang || 'fa');
+    const l = put(new TextEncoder().encode(useLang+'\0'));
+    const err = x.tinyasr_alloc(512);
+    if(!err){ free(l); throw new Error('حافظهٔ گوشی برای مدل گفتار جا نداد؛ اپ‌های دیگر رو ببند و دوباره To text رو بزن. صدا سر جایشه.'); }
+    mem()[err] = 0;
+    const f = x.tinyasr_file_new(models, l[0], 1, err, 512);
+    const fileErr = f ? '' : str(err);
+    free(l); free([err,512]);
+    if(!f) throw new Error('تبدیل صدا شروع نشد؛ دوباره To text رو بزن. صدا سر جایشه.' +
+      (fileErr ? ' ('+fileErr+')' : ''));
+    const words = [];
+    const drain = ()=>{ for(let r; (r = x.tinyasr_file_next(f));)
+      for(const w of JSON.parse(str(r)))
+        words.push({text:w.text, start:w.start ?? w.begin ?? 0,
+          end:w.end ?? w.start ?? 0, join:!!w.join}); };
+    for(let o = 0; o < pcm.length; o += 80000){
+      const c = pcm.subarray(o, o+80000);
+      const p = x.tinyasr_alloc(c.length*4);
+      if(!p) throw new Error('حافظهٔ گوشی وسط تبدیل جا نداد؛ اپ‌های دیگر رو ببند و دوباره To text رو بزن. صدا سر جایشه.');
+      new Float32Array(x.memory.buffer, p, c.length).set(c);
+      x.tinyasr_file_push(f, p, c.length);
+      x.tinyasr_dealloc(p, c.length*4);
+      drain();
+      onProgress(Math.min(1, (o+80000)/pcm.length));
+    }
+    x.tinyasr_file_finish(f); drain(); x.tinyasr_file_free(f);
+    return words;
   }
   onmessage = async ({data:{id,pcm,base,model,lang}})=>{
     try{
-      if(loadedModel && loadedModel !== model){ models = 0; ready = null; loadedModel = ''; }
-      postMessage({id, status:'در حال آماده‌سازی مدل گفتار از روی دستگاه…'});
-      await (ready || (ready = load(base, model)));
-      postMessage({id, status:'در حال تبدیل صدا به متن…'});
-      const l = put(new TextEncoder().encode(lang+'\0')), err = x.tinyasr_alloc(512); mem()[err] = 0;
-      const f = x.tinyasr_file_new(models, l[0], 1, err, 512);
-      if(!f) throw new Error('تبدیل صدا شروع نشد؛ دوباره To text رو بزن. صدا سر جایش است.');
-      free(l); free([err,512]);
-      const words = [];
-      const drain = ()=>{ for(let r; (r = x.tinyasr_file_next(f));)
-        for(const w of JSON.parse(str(r)))
-          words.push({text:w.text, start:w.start ?? w.begin ?? 0, end:w.end ?? w.start ?? 0, join:!!w.join}); };
-      for(let o=0; o<pcm.length; o+=80000){
-        const c = pcm.subarray(o, o+80000), p = x.tinyasr_alloc(c.length*4);
-        new Float32Array(x.memory.buffer, p, c.length).set(c);
-        x.tinyasr_file_push(f, p, c.length); x.tinyasr_dealloc(p, c.length*4); drain();
-        postMessage({id, progress: Math.min(1,(o+80000)/pcm.length)});
+      if(loadedModel && loadedModel !== model){
+        models = 0; ready = null; loadedModel = '';
       }
-      x.tinyasr_file_finish(f); drain(); x.tinyasr_file_free(f);
+      postMessage({id, status:'در حال آماده‌سازی مدل گفتار از روی دستگاه…'});
+      let words;
+      try{
+        words = await transcribe(base, model, lang, pcm,
+          p=>postMessage({id, progress:p}));
+      }catch(e){
+        const msg = String((e && e.message) || e);
+        if(wasmKind === 'plain' || /روی گوشی نیست/.test(msg)) throw e;
+        models = 0; ready = null; loadedModel = '';
+        lid = 0; lidReady = null; lidX = null;
+        postMessage({id, status:'با نسخهٔ سادهٔ بخش تبدیل دوباره امتحان می‌کنم…'});
+        ready = load(base, model, 'plain')
+          .catch(err=>{ ready = null; throw err; });
+        words = await transcribe(base, model, lang, pcm,
+          p=>postMessage({id, progress:p}));
+      }
       postMessage({id, words});
-    }catch(e){ postMessage({id, error:String(e.message||e)}); }
+    }catch(e){
+      postMessage({id,
+        error:String((e && e.message) || e),
+        detail:String((e && e.name) || 'Error') + ': ' +
+          String((e && e.message) || e)});
+    }
   };
 }
 function pcmSample(dv, off, bits, format, little, unsigned8){
@@ -6638,7 +6820,9 @@ function transcribeWindow(pcmSlice, model, lang, onProgress){
       if(d.id !== id) return;
       if(d.status) announce(d.status);
       else if(d.progress !== undefined) onProgress(d.progress);
-      else if(d.error){ asrRejectCurrent = null; reject(new Error(d.error)); }
+      else if(d.error){ asrRejectCurrent = null;
+        const err = new Error(d.error); err.detail = d.detail || '';
+        reject(err); }
       else { asrRejectCurrent = null; resolve(d.words); }
     };
     worker.onerror = ()=>{ asrRejectCurrent = null;
@@ -6713,11 +6897,25 @@ async function startTranscription(pending, entry){
   try{
     await refreshInstalledPacks();
     const plan = await packInstallPlan(entry.pack);
-    if(!plan.alreadyInstalled){
-      if(!(await confirmPackInstall(entry.pack, entry, {fromTranscription:true})))
+    const installDecision = toTextInstallDecision(plan, navigator.onLine);
+    if(installDecision === 'offline'){
+      toast('بستهٔ فارسی+انگلیسی هنوز روی گوشی نیست و الان آفلاینی؛ اینترنت رو وصل کن و دوباره To text رو بزن تا خودش دانلود و نصب بشه و همین تکه‌ها رو تبدیل کنه. صدا سر جایشه.');
+      return false;
+    }
+    if(installDecision === 'install'){
+      /* مالک: با کلیک روی To text بستهٔ فارسی+انگلیسی خودکار دانلود و نصب
+         می‌شود و بعد همان تکه‌ها تبدیل می‌شوند؛ نه انتخاب زبان، نه تأیید جدا.
+         پیشرفت روی خود دکمه دیده می‌شود. */
+      announce('دانلود و نصب خودکار بستهٔ فارسی+انگلیسی شروع شد؛ بعدش همین تکه‌ها تبدیل می‌شن.');
+      setToTextProgress(0);
+      const installed = await installPack(entry.pack,
+        pct=>setToTextProgress(pct),
+        {fromTranscription:true, storageConfirmed:true});
+      setToTextBusy(true);
+      if(!installed){
+        toast('بستهٔ فارسی+انگلیسی نصب نشد و دلیل واقعی‌اش همین بالا گفته شد؛ اینترنت و فضای گوشی رو چک کن و دوباره To text رو بزن، دانلود از همان‌جا ادامه پیدا می‌کنه. صدا سر جایشه.');
         return false;
-      if(!(await installPack(entry.pack, null, {fromTranscription:true, storageConfirmed:true})))
-        return false;
+      }
     }
     if(!curNb || curNb.id !== origin.notebookId ||
        !curSession || curSession.id !== origin.sessionId){
@@ -6794,7 +6992,7 @@ async function runTranscription(pending, entry, origin){
         : '';
       announce('تکهٔ '+(i+1)+' از '+pending.length+'…');
       try{
-        const res = await transcribeSegment(seg, entry.pack.id, entry.lang, ()=>{});
+        const res = await transcribeSegment(seg, entry.pack.id, entry.key, ()=>{});
         if(asrCancelled) break;
         const tr = applyTranscript(seg,
           dropOverlapWords(res.words, seg.overlapSec),
@@ -6808,7 +7006,9 @@ async function runTranscription(pending, entry, origin){
         if(asrCancelled || (e && e.message === '__asr_cancelled__')){ asrCancelled = true; break; }
         /* خطای یک تکه بقیه را نمی‌کشد؛ همان تکه بدون متن می‌ماند و ادامهٔ
            تبدیل بعداً فقط همان‌ها را می‌گیرد. */
-        failed.push('تکهٔ '+(i+1)+': '+friendlyError(e, 'تبدیل نشد'));
+        const detail54 = asrErrorDetailText(e && e.detail);
+        failed.push('تکهٔ '+(i+1)+': '+friendlyError(e, 'تبدیل نشد')+
+          (detail54 ? ' [جزئیات فنی: '+detail54+']' : ''));
         if(asrWorker){ asrWorker.terminate(); asrWorker = null; }
       }
       doneWeight += weights[i];
@@ -6962,6 +7162,14 @@ function renderAudioIntake(){
     btn.disabled = !(pending || transcriptPreviewTextValue()) || asrBusy || asrStarting;
     btn.textContent = 'To text';
   }
+}
+function setToTextProgress(pct){
+  const btn = $('transcribeBtn'); if(!btn) return;
+  btn.classList.add('busy');
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  btn.textContent = 'دانلود فارسی+انگلیسی… ' + p.toLocaleString('fa-IR') + '٪';
 }
 function setToTextBusy(on){
   const btn = $('transcribeBtn'); if(!btn) return;
@@ -16753,7 +16961,7 @@ $('importFile').addEventListener('change', async e=>{
    مالک اپ یک فایل JSON عمومی روی هاست استاتیک ویرایش می‌کند؛ اپ آن را
    فقط‌خواندنی می‌گیرد، کش می‌کند و متن ساده نشان می‌دهد. هیچ داده‌ای از
    کاربر فرستاده نمی‌شود و خطا/آفلاین هرگز اپ را متوقف نمی‌کند. */
-const APP_VERSION = '3.44.0';
+const APP_VERSION = '3.45.0';
 /* نشانی واقعی فایل اطلاعیهٔ مالک (منتشرشده روی گیت‌هاب خودش)؛
    پیش‌فرض داخل اپ است تا پیام‌ها بدون هیچ تنظیمی برسند. انتخاب
    صریح کاربر در تنظیمات — نشانی دیگر یا پاک‌کردن نشانی — همیشه
@@ -22224,8 +22432,8 @@ async function runSelfTests(){
       'انتخاب و جست‌وجوی زبان در UI نیست؛ تبدیل خودکار فارسی+انگلیسی است و کاتالوگ داخلی برای پک پیش‌فرض می‌ماند.');
     const plan20 = packInstallPlanFromState(ASR_LANG_INDEX['ar'].pack, {
       packCached:false, packPartial:10000000,
-      auxCached:[true,false,false,false],
-      auxPartial:[0,100000,0,0]
+      auxCached:[true,false,false,false,false],
+      auxPartial:[0,100000,0,0,0]
     });
     const auxBytes20 = ASR_AUX.reduce((a,x)=>a+x.size,0);
     t('مرحلهٔ ۲۰: برنامهٔ نصب و هشدار حافظه موتور و اوج مصرف را حساب می‌کند',
@@ -22237,7 +22445,7 @@ async function runSelfTests(){
       plan20.partialBytes === 10100000 &&
       storageDecision(900, 1000, 200).level === 'block-confirm' &&
       ASR_AUX.every(x=>x.size > 0 && /^[0-9a-f]{40}$/.test(x.sha)),
-      'دانلود باقی‌مانده از فایل ناقص کم شد ولی اوج حافظه با حجم کامل و موتور مشترک سنجیده شد؛ هر چهار فایل موتور چک‌سام دارند.');
+      'دانلود باقی‌مانده از فایل ناقص کم شد ولی اوج حافظه با حجم کامل و موتور مشترک سنجیده شد؛ هر پنج فایل موتور چک‌سام دارند.');
     const fakeBytes20 = new Uint8Array([1,2,3,4,5,6,7,8,9,10]);
     const fakeSha20 = await gitBlobSha(fakeBytes20);
     const fakeUrl20 = ASR_BASE+'models/__selftest20.tzf.gz';
@@ -23159,7 +23367,7 @@ async function runSelfTests(){
         'فرم نوتبوک فقط اسم می‌خواهد و گزینه‌های بیشتر بسته‌اند؛ ضبط و حالت کلاس نیست و دو کادر دریافت ویس/فایل هست.');
 
       t('مرحلهٔ ۲۵: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
-        $('buildInfo').textContent.includes(APP_VERSION) && APP_VERSION === '3.44.0' &&
+        $('buildInfo').textContent.includes(APP_VERSION) && APP_VERSION === '3.45.0' &&
         DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
@@ -23315,7 +23523,7 @@ async function runSelfTests(){
         'در Build مهلت شمسی تصمیم و سؤال حل‌نشدهٔ مدل تبدیل شد، اقدام حذفی مدل رد شد و هیچ مطلبی حذف نشد و اجرای تصمیم با زمانش تیک خورد.');
 
       t('مرحلهٔ ۲۶: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
-        $('buildInfo').textContent.includes(APP_VERSION) && APP_VERSION === '3.44.0' &&
+        $('buildInfo').textContent.includes(APP_VERSION) && APP_VERSION === '3.45.0' &&
         DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
@@ -23518,7 +23726,7 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۲۷: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         BUILD_ONLY_ACTIONS.includes('build_handout') &&
@@ -23666,7 +23874,7 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۲۸: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         BUILD_ONLY_ACTIONS.includes('build_handout'),
@@ -23812,7 +24020,7 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۲۹: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         BUILD_ONLY_ACTIONS.includes('build_handout'),
@@ -23950,7 +24158,7 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۳۰: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -24178,7 +24386,7 @@ async function runSelfTests(){
 
       t('مرحلهٔ ۳۱: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -24351,7 +24559,7 @@ async function runSelfTests(){
       extras.index = prevIndex32;
       t('مرحلهٔ ۳۲: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -24517,7 +24725,7 @@ async function runSelfTests(){
       setMode(prevMode33);
       t('مرحلهٔ ۳۳: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -24709,7 +24917,7 @@ async function runSelfTests(){
         'فقط کارت دستی و تأییدشده و واردشده با انتخاب صریح کاربر صادر می‌شود؛ کارت بی‌ارجاع و قدیمی قرنطینه در نوتبوک می‌ماند و حذف نمی‌شود.');
       t('مرحلهٔ ۳۴: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -25024,7 +25232,7 @@ async function runSelfTests(){
       }
       t('مرحلهٔ ۳۵: حفظ قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض',
         $('buildInfo').textContent.includes(APP_VERSION) &&
-        APP_VERSION === '3.44.0' && DEFAULT_ASR_KEY === 'fa+en' &&
+        APP_VERSION === '3.45.0' && DEFAULT_ASR_KEY === 'fa+en' &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
         parseLocalCommand('نوتبوک ریاضی رو حذف کن').type === 'blocked_delete' &&
@@ -25141,7 +25349,7 @@ async function runSelfTests(){
     setMode('plan');
     t('مرحلهٔ ۳۶: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
       $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-      APP_VERSION === '3.44.0' &&
+      APP_VERSION === '3.45.0' &&
       $('buildInfo').textContent.includes(APP_VERSION) &&
       !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
       (parseLocalCommands('یه نوتبوک برای تست دیزاین دور دوم درست کن')[0]||{}).type === 'create_notebook',
@@ -25241,7 +25449,7 @@ async function runSelfTests(){
     setMode('plan');
     t('مرحلهٔ ۳۷: قالب اصلی و Plan و Build و بدون لاگین حفظ شدند',
       !$('langSearch') && !$('langManager') && !$('asrModel') &&
-      $('buildBtn').disabled === true && APP_VERSION === '3.44.0' &&
+      $('buildBtn').disabled === true && APP_VERSION === '3.45.0' &&
       $('buildInfo').textContent.includes(APP_VERSION) &&
       DEFAULT_ASR_KEY === 'fa+en' &&
       APP_ACTION_TYPES.includes('cancel_pack_install') &&
@@ -25491,7 +25699,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۳۸: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         (parseLocalCommands('اطلاعیه ها رو نشون بده')[0] || {}).type ===
@@ -25716,7 +25924,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۳۹: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         (parseLocalCommands('یه نوتبوک برای تست کارایی دور دوم درست کن')[0]||{}).type === 'create_notebook' &&
@@ -25894,7 +26102,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۴۰: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         (parseLocalCommands('یه نوتبوک برای تست امنیت دور دوم درست کن')[0]||{}).type === 'create_notebook',
@@ -26002,7 +26210,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۴۱: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         document.body.textContent.includes('عضویت کاملاً اختیاری') &&
@@ -26388,7 +26596,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۴۲: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         (parseLocalCommands('یه نوتبوک برای تست ترم درست کن')[0]||{}).type ===
@@ -26706,7 +26914,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۴۳: قالب اصلی و Plan و Build و کنترل چت و زبان پیش‌فرض حفظ شدند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         (parseLocalCommands('یه نوتبوک برای دود نهایی درست کن')[0]||{}).type ===
@@ -26728,7 +26936,7 @@ async function runSelfTests(){
         latestVersion:APP_VERSION, expiresAt:'2027-01-31'}]};
       const sampleClean44 = sanitizeAnnouncements(sampleData44);
       t('مرحلهٔ ۴۴: بازشدن مستقیم بدون لاگین و نمونهٔ پیام با نسخهٔ جاری و بدون نشانی ساختگی',
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes('natanail-v3-stage53') &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
@@ -27271,7 +27479,7 @@ async function runSelfTests(){
       setMode('plan');
       t('مرحلهٔ ۴۷: قالب اصلی و Plan و Build و کنترل چت و زبان ماندند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
-        APP_VERSION === '3.44.0' &&
+        APP_VERSION === '3.45.0' &&
         $('buildInfo').textContent.includes('natanail-v3-stage53') &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide' &&
         (parseLocalCommands('یه نوتبوک برای تست ناتانائیل درست کن')[0]||{}).type ===
@@ -27823,6 +28031,40 @@ async function runSelfTests(){
         !APP_ACTION_TYPES.includes('language_manager'),
         'فرمان ضبط و زبان جواب روشن حذف می‌گیرد و اقدام ضبط/زبان برای مدل وجود ندارد.');
     }
+
+    /* مرحلهٔ ۵۴: To text خودش بستهٔ فارسی+انگلیسی را دانلود و نصب می‌کند */
+    t('مرحلهٔ ۵۴: کلیک To text بستهٔ فارسی+انگلیسی را خودکار نصب می‌کند',
+      toTextInstallDecision({alreadyInstalled:true}, false) === 'ready' &&
+      toTextInstallDecision({alreadyInstalled:false}, true) === 'install' &&
+      toTextInstallDecision({alreadyInstalled:false}, false) === 'offline' &&
+      !startTranscription.toString().includes('confirmPackInstall') &&
+      startTranscription.toString().includes('setToTextProgress') &&
+      startTranscription.toString().includes('installPack'),
+      'بسته نباشد دانلود خودکار با پیشرفت روی دکمه شروع می‌شود؛ آفلاین خطای روشن می‌گیرد؛ تأیید جدا و انتخاب زبان در مسیر تبدیل نیست.');
+    const lidAux54 = ASR_AUX.find(x=>x.path === 'models/tinylid.bin.gz');
+    t('مرحلهٔ ۵۴: تشخیص خودکار زبان فارسی/انگلیسی در بسته هست',
+      !!lidAux54 && lidAux54.size === 3878012 &&
+      /^[0-9a-f]{40}$/.test(lidAux54.sha) &&
+      asrWorkerMain.toString().includes('tinylid_detect') &&
+      asrWorkerMain.toString().includes("'fa,en\\0'") &&
+      asrWorkerMain.toString().includes('web/tinyasr.wasm') &&
+      !asrWorkerMain.toString().includes('fetch('),
+      'هر تکه با tinylid بین فارسی و انگلیسی تشخیص داده می‌شود؛ نسخهٔ سریع اگر ترکید نسخهٔ ساده امتحان می‌شود و worker دانلود نمی‌کند.');
+    t('مرحلهٔ ۵۴: ذخیرهٔ جایگزین بسته و جزئیات واقعی خطا',
+      asrIdbKey('file', 'x').startsWith('__asr_file__') &&
+      typeof asrStorePut === 'function' &&
+      typeof asrStoreResponse === 'function' &&
+      asrErrorDetailText('RuntimeError: memory access out of bounds at https://x.invalid/a')
+        .includes('memory access out of bounds') &&
+      !asrErrorDetailText('x https://x.invalid/secret').includes('x.invalid'),
+      'کش مرورگر روی فایل دانلودی در دسترس نباشد بسته در IndexedDB می‌نشیند؛ خطای واقعی کوتاه و بدون نشانی کنار پیام فارسی می‌آید.');
+    setToTextProgress(42);
+    const progressBtn54 = $('transcribeBtn').textContent.includes('٪') &&
+      $('transcribeBtn').classList.contains('busy');
+    setToTextBusy(false);
+    t('مرحلهٔ ۵۴: پیشرفت دانلود روی دکمهٔ To text دیده می‌شود',
+      progressBtn54 && $('transcribeBtn').textContent.trim() === 'To text',
+      'درصد دانلود روی خود دکمه می‌نشیند و بعد از نصب دکمه به حالت تبدیل برمی‌گردد.');
 
     /* ۸) کارایی با دادهٔ بزرگ */
     const nbBig = {id:uid(), title:'خودآزمایی بزرگ '+stamp, subject:'کارایی', type:'class',
