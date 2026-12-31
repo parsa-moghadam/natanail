@@ -1436,6 +1436,59 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
 #studioBody>.tool-sec>h4:first-child{display:none}
 #studioBody>.panel{margin-bottom:0}
 @media print{#studioScrim,#toolsPane{display:none!important}}
+
+/* مرحلهٔ ۵۲: صفحهٔ اول دقیقاً صفحهٔ دموی اولیه است و نامش Natanail است؛
+   نوار شیشه‌ای بالا با ☰ چپ و ⋮ راست، کارت بزرگ شیشه‌ای با برچسب
+   نارنجی NATANAIL و آیکن مربع گرد راست، بعلاوهٔ گرد بزرگ پایین-چپ.
+   سه‌نقطهٔ روی کارت نوتبوک سر جایش (بالا-چپ کارت) ماند و با ⋮ بالای
+   صفحه یکی نیست. بقیهٔ UI و امکانات دست نخورده‌اند. */
+.home-topbar{
+  height:76px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;position:sticky;top:10px;z-index:30;direction:ltr;
+  margin-bottom:22px;border-radius:25px;overflow:hidden;
+  background:
+    linear-gradient(120deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 48%,rgba(134,113,255,.13)),
+    rgba(25,29,46,.34);
+  border:1px solid rgba(255,255,255,.24);
+  backdrop-filter:blur(32px) saturate(190%);
+  -webkit-backdrop-filter:blur(32px) saturate(190%);
+  box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.home-topbar:before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(110deg,rgba(255,255,255,.13),transparent 38%,transparent 68%,rgba(113,195,255,.09));
+}
+.home-topbar>*{position:relative;z-index:1}
+.home-brand{font-size:27px;letter-spacing:.2px;font-weight:400;text-shadow:0 2px 15px rgba(0,0,0,.35)}
+.home-menu-btn{width:48px;height:48px;min-height:48px;border:0;background:transparent;
+  color:#f1f2fa;font-size:28px;line-height:1;opacity:.92;padding:0}
+.home-menu-btn:active{transform:scale(.92)}
+.nb-grid{grid-template-columns:1fr!important;gap:14px}
+.nb-card{display:flex;align-items:center;justify-content:space-between;
+  direction:ltr;text-align:left;padding:18px 19px}
+.nb-main{min-width:0;position:relative;z-index:1}
+.nb-tag{font-size:12px;color:#ffc18d;direction:ltr;text-align:right;
+  margin-bottom:14px;letter-spacing:1.5px;line-height:1.5}
+.nb-title{font-size:19px;font-weight:600;margin-bottom:9px;text-align:left}
+.nb-meta{font-size:13px;color:#d0d5e4;line-height:2;display:block}
+.nb-meta span{margin-left:13px;white-space:nowrap}
+.nb-icon{
+  width:54px;height:54px;border-radius:20px;flex:none;margin-left:12px;
+  display:grid;place-items:center;color:#fff;font-size:22px;position:relative;z-index:1;
+  background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.13);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.nb-card .nb-menu-btn{left:10px;right:auto;top:6px;
+  inset-inline-start:auto;inset-inline-end:auto}
+body.home-empty .fab{left:28px;right:auto;inset-inline-start:auto;inset-inline-end:auto;
+  top:auto;bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:none}
+body.home-empty .fab:active{transform:scale(.93)}
+@media(min-width:600px){body.home-empty .fab{left:calc(50% - 350px)}}
+@media(max-width:640px){body.home-empty .fab{left:28px}}
+@media print{.home-topbar{display:none!important}}
 </style>
 </head>
 <body class="home-empty">
@@ -1462,6 +1515,11 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     </div>
   </div>
   <main id="homeView" tabindex="-1"><h1 class="sr-only">ناتانائیل — نوتبوک‌های جزوه</h1>
+    <header class="home-topbar">
+      <button class="home-menu-btn" id="homeSearchBtn" type="button" aria-label="جست‌وجو" aria-expanded="false" aria-controls="searchInput">☰</button>
+      <div class="home-brand" dir="ltr">Natanail</div>
+      <button class="home-menu-btn" id="homeMenuBtn" type="button" aria-label="گزینه‌های صفحهٔ اول" aria-haspopup="menu" aria-expanded="false">⋮</button>
+    </header>
     <div id="updateBanner" hidden role="status"></div>
     <div id="backupReminder" hidden role="status"></div>
     <section class="promo-card glass" id="channelPromo" hidden aria-label="کانال تلگرام Dark Horse">
@@ -1470,7 +1528,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
       <a class="primary-btn" id="promoJoinBtn" href="https://t.me/natanail_ohdm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="text-decoration:none">عضویت در کانال ↗</a>
       <button class="ghost-btn" id="promoDismissBtn" type="button" aria-label="بستن کارت کانال برای یک ماه" title="تا یک ماه دیگر نشان داده نمی‌شود">بعداً</button>
     </section>
-    <input class="search" id="searchInput" type="text" aria-keyshortcuts="Control+K" placeholder="جست‌وجو…" aria-label="جست‌وجو">
+    <input class="search" id="searchInput" type="text" aria-keyshortcuts="Control+K" placeholder="جست‌وجو…" aria-label="جست‌وجو" hidden>
     <div class="global-results" id="globalResults"></div>
     <section class="nb-grid" id="nbGrid"></section>
     <p class="storage-line" id="storageLine" style="text-align:center;margin-top:16px"></p>
@@ -1966,7 +2024,7 @@ body.home-empty .fab:active{transform:translate(-50%,-50%) scale(.93)}
     </div>
     
     <div class="about-body">
-      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage51 (3.44.0) · 2026-12-31</p>
+      <p class="hint" id="buildInfo">نسخهٔ ساخت: natanail-v3-stage52 (3.44.0) · 2026-12-31</p>
       <p class="hint" id="integrityNote"></p>
       <h3>تغییرات</h3>
       <p><b>مرحلهٔ ۵۱ — ابزارها.</b> کارت دو ستونه؛ ساخت هر قابلیت در فیلد خودش، چت شناور فقط کنترل می‌کند.</p>
@@ -3857,6 +3915,28 @@ $('cardMenu').addEventListener('keydown', e=>{
 });
 window.addEventListener('resize', ()=>closeCardMenu());
 window.addEventListener('scroll', ()=>closeCardMenu(), true);
+/* نوار بالای صفحهٔ اول: ☰ کادر جست‌وجوی خانه را باز و بسته می‌کند و
+   ⋮ بالای صفحه تنظیمات را می‌آورد؛ سه‌نقطهٔ روی کارت نوتبوک جدا از
+   این دو است و تنظیمات/ویرایش/خروجی/حذف همان نوتبوک را دارد. */
+let homeSearchOpen = false;
+function setHomeSearch(open, focus){
+  homeSearchOpen = !!open;
+  const input = $('searchInput');
+  input.hidden = !homeSearchOpen && !input.value.trim();
+  $('homeSearchBtn').setAttribute('aria-expanded', String(homeSearchOpen));
+  if(!homeSearchOpen && input.value){
+    input.value = ''; $('globalResults').innerHTML = ''; renderNotebooks();
+  }
+  if(homeSearchOpen && focus) input.focus();
+}
+$('homeSearchBtn').addEventListener('click', ()=>setHomeSearch(!homeSearchOpen, true));
+$('homeMenuBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  openCardMenu($('homeMenuBtn'), [
+    {label:'⚙ تنظیمات', onClick:()=>openAccount()},
+    {label:'🔍 جست‌وجو', onClick:()=>setHomeSearch(true, true)}
+  ]);
+});
 async function renderNotebooks(){
   closeCardMenu();
   const fk = focusKeyIn($('nbGrid'));
@@ -3866,8 +3946,9 @@ async function renderNotebooks(){
   const grid = $('nbGrid'); grid.innerHTML = '';
   document.body.classList.toggle('home-empty', notebooks.length === 0);
   renderLangInstallBanner();
-  /* شروع اول: جست‌وجو و تبلیغ کانال قبل از اولین نوتبوک فقط حواس‌پرتی‌اند */
-  $('searchInput').hidden = notebooks.length === 0;
+  /* صفحهٔ اول دموی اولیه کادر جست‌وجو ندارد؛ با ☰ بالای صفحه باز می‌شود
+     و تا وقتی عبارتی در آن هست دیده می‌شود تا نتیجهٔ جست‌وجوی چت گم نشود. */
+  $('searchInput').hidden = !homeSearchOpen && !q;
   if(notebooks.length === 0){ $('channelPromo').hidden = true; $('globalResults').innerHTML = ''; }
   else renderChannelPromo();
   if(notebooks.length && !list.length)
@@ -3895,12 +3976,12 @@ async function renderNotebooks(){
     card.dataset.open = nb.id; card.dataset.fkey = 'nb-'+nb.id;
     const t = NB_TYPES[nb.type||'class'] || NB_TYPES.class;
     card.innerHTML =
-      '<div class="nb-subject">'+t.icon+' '+esc(nb.subject)+'<span class="type-badge">'+t.label+'</span></div>'+
-      '<div class="nb-title">'+esc(nb.title)+'</div>'+
-      '<div class="nb-meta"><span>'+nbSessions+' جلسه</span>'+
-      '<span>'+nbSegments+' تکهٔ صوتی</span>'+
-      '<span>آخرین تغییر: '+esc(jalaliDate(new Date(nb.updatedAt||nb.createdAt).toISOString()))+'</span></div>';
-    card.setAttribute('aria-label', 'بازکردن نوتبوک «'+nb.title+'» — '+
+      '<div class="nb-main"><div class="nb-tag">NATANAIL</div>'+
+      '<div class="nb-title" dir="auto">'+esc(nb.title)+'</div>'+
+      '<div class="nb-meta"><span>'+t.icon+' '+esc(nb.subject)+'</span>'+
+      '<span>▦ '+esc(jalaliDate(new Date(nb.updatedAt||nb.createdAt).toISOString()))+'</span></div></div>'+
+      '<div class="nb-icon" aria-hidden="true">▤</div>';
+    card.setAttribute('aria-label', 'بازکردن نوتبوک «'+nb.title+'» — '+t.label+'، '+
       nbSessions+' جلسه، '+nbSegments+' تکهٔ صوتی');
     const nbMenu = document.createElement('button');
     nbMenu.type = 'button'; nbMenu.className = 'card-menu-btn nb-menu-btn';
@@ -18581,6 +18662,7 @@ document.addEventListener('keydown', e=>{
       if(recording){ toast('وسط ضبطی؛ برای جست‌وجو اول ضبط را تمام کن.'); return; }
       closeNotebook();
     }
+    setHomeSearch(true);
     const target = $('searchInput');
     if(target && target.getClientRects().length){
       target.focus(); target.select && target.select();
@@ -27002,9 +27084,9 @@ async function runSelfTests(){
         !!$('nbSaveNoRecBtn') && !$('homeEmpty') && !$('onboardCreateBtn') &&
         fab41.borderTopLeftRadius === '50%' && fab41.position === 'fixed';
       document.body.classList.toggle('home-empty', prevEmpty41);
-      t('مرحلهٔ ۴۱: شروع اول فقط بعلاوهٔ گرد است و جست‌وجو و تبلیغ تا نوتبوک اول پنهان‌اند',
+      t('مرحلهٔ ۴۱: شروع اول نوار بالا و بعلاوهٔ گرد است و جست‌وجو و تبلیغ تا نوتبوک اول پنهان‌اند',
         freshOk41,
-        'قبل از اولین نوتبوک فقط بعلاوهٔ گرد وسط صفحه است؛ جست‌وجو و خط حافظه و کارت کانال و دستیار پنهان‌اند و فرم فقط نام درس را می‌خواهد تا ضبط اول در کمتر از یک دقیقه شروع شود.');
+        'قبل از اولین نوتبوک نوار بالای دموی اولیه و بعلاوهٔ گرد پایین-چپ است؛ جست‌وجو و خط حافظه و کارت کانال و دستیار پنهان‌اند و فرم فقط نام درس را می‌خواهد تا ضبط اول در کمتر از یک دقیقه شروع شود.');
 
       const prevSess41 = curSession, prevSegs41 = segments, prevAtts41 = attachments;
       curSession = {title:'جلسهٔ آزمایشی ۴۱'};
@@ -27759,7 +27841,7 @@ async function runSelfTests(){
       const sampleClean44 = sanitizeAnnouncements(sampleData44);
       t('مرحلهٔ ۴۴: بازشدن مستقیم بدون لاگین و نمونهٔ پیام با نسخهٔ جاری و بدون نشانی ساختگی',
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage51') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage52') &&
         $('buildInfo').textContent.includes(APP_VERSION) &&
         !document.querySelector('#loginForm,#loginScrim,[id*="telegramLogin"]') &&
         !$('cfgAnnUrl').value.includes('example.com') &&
@@ -28230,7 +28312,7 @@ async function runSelfTests(){
       const visible47 = clone47.textContent;
       t('مرحلهٔ ۴۷: نام نمایشی همه‌جا ناتانائیل است و نام قبلی در متن دیده‌شده نیست',
         document.title.includes('ناتانائیل') &&
-        !document.querySelector('.brand') && !document.querySelector('.topbar') &&
+        document.querySelector('.home-brand').textContent.trim() === 'Natanail' &&
         $('assistantTitle').textContent.includes('ناتانائیل') &&
         $('installScrim').textContent.includes('ناتانائیل') &&
         !visible47.includes('Handout') &&
@@ -28240,7 +28322,7 @@ async function runSelfTests(){
         decodeURIComponent($('tgShareBtn').href).includes('ناتانائیل') &&
         DEFAULT_ANN_URL ===
           'https://raw.githubusercontent.com/parsa-moghadam/natanail/main/announcements.json',
-        'عنوان صفحه و دستیار و پیام نصب و اشتراک تلگرام نام تازه را دارند و کارت بالای صفحه با نام قبلی حذف شده است، در اسکن متن ثابت صفحه نام قبلی نیست و نشانی پیش‌فرض اطلاعیه ریپوی تازهٔ مالک است. کلیدهای داخلی و نوع فایل پشتیبان برای دادهٔ قبلی دست نخوردند.');
+        'عنوان صفحه و دستیار و پیام نصب و اشتراک تلگرام نام تازه را دارند و نوار بالای صفحهٔ اول Natanail است، در اسکن متن ثابت صفحه نام قبلی نیست و نشانی پیش‌فرض اطلاعیه ریپوی تازهٔ مالک است. کلیدهای داخلی و نوع فایل پشتیبان برای دادهٔ قبلی دست نخوردند.');
 
       const prevWelcome47 = localStorage.getItem(WELCOME_KEY);
       const prevWelcomeClosed47 = welcomeClosedThisSession;
@@ -28302,7 +28384,7 @@ async function runSelfTests(){
       t('مرحلهٔ ۴۷: قالب اصلی و Plan و Build و کنترل چت و زبان ماندند',
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         APP_VERSION === '3.44.0' &&
-        $('buildInfo').textContent.includes('natanail-v3-stage51') &&
+        $('buildInfo').textContent.includes('natanail-v3-stage52') &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide' &&
         (parseLocalCommands('یه نوتبوک برای تست ناتانائیل درست کن')[0]||{}).type ===
           'create_notebook' &&
@@ -28328,7 +28410,7 @@ async function runSelfTests(){
           fabCs48.borderTopLeftRadius === '50%' &&
           parseFloat(fabCs48.width) >= 80 &&
           $('addBtn').textContent.trim() === '+' &&
-          !document.querySelector('.topbar') && !$('homeEmpty') &&
+          !!document.querySelector('.home-topbar') && !$('homeEmpty') &&
           !$('onboardCreateBtn') && !$('quickRecBtn') && !$('saveState');
         $('addBtn').click();
         form48 = $('nbScrim').classList.contains('show') &&
@@ -28346,9 +28428,9 @@ async function runSelfTests(){
         $('nbScrim').classList.toggle('show', prevNbScrim48);
         $('accountScrim').classList.toggle('show', prevAccount48);
       }
-      t('مرحلهٔ ۴۸: حالت خالی فقط بعلاوهٔ گرد وسط صفحه است و کارت‌های حذف‌شده نیستند',
+      t('مرحلهٔ ۴۸: حالت خالی نوار بالای دموی اولیه و بعلاوهٔ گرد پایین-چپ است و کارت‌های حذف‌شده نیستند',
         onlyPlus48 && form48 && settings48,
-        'در حالت خالی جست‌وجو و خط حافظه و تبلیغ و بنرها و دستیار پنهان‌اند و فقط بعلاوهٔ گرد بزرگ وسط صفحه می‌ماند؛ کارت بالای صفحه و کارت بزرگ شروع و دکمهٔ ضبط سریع در صفحه نیستند، زدن بعلاوه فرم ساخت نوتبوک قبلی را باز می‌کند و تنظیمات از سه‌نقطهٔ روی کارت نوتبوک و کلید و ورود فایل و اطلاعیه‌ها از داخل تنظیمات در دسترس‌اند. لمس واقعی روی گوشی مالک تست‌نشده است.');
+        'در حالت خالی جست‌وجو و خط حافظه و تبلیغ و بنرها و دستیار پنهان‌اند و نوار شیشه‌ای بالا با Natanail و بعلاوهٔ گرد بزرگ پایین-چپ می‌ماند؛ کارت بالای صفحه و کارت بزرگ شروع و دکمهٔ ضبط سریع در صفحه نیستند، زدن بعلاوه فرم ساخت نوتبوک قبلی را باز می‌کند و تنظیمات از سه‌نقطهٔ روی کارت نوتبوک و کلید و ورود فایل و اطلاعیه‌ها از داخل تنظیمات در دسترس‌اند. لمس واقعی روی گوشی مالک تست‌نشده است.');
 
       const clone48 = document.body.cloneNode(true);
       clone48.querySelectorAll('script,style,#selfTestResults,#chatLog,' +
@@ -28380,11 +28462,11 @@ async function runSelfTests(){
         parseFloat(micCs49.width) >= 104 &&
         getComputedStyle(document.body).fontFamily.includes('Tahoma') &&
         document.title.includes('ناتانائیل') &&
-        !document.querySelector('.topbar') && !$('homeEmpty') &&
+        !!document.querySelector('.home-topbar') && !$('homeEmpty') &&
         !$('accountBtn') && !$('ragPanel') &&
         $('buildBtn').disabled === true && DEFAULT_ASR_KEY === 'fa+en' &&
         parseLocalCommand('آموزش رو باز کن').type === 'guide',
-        'بعلاوهٔ شیشه‌ای ۸۸ پیکسلی و میکروفون بنفش/صورتی و نارنجی دمو و فونت Tahoma برگشتند؛ کارت بالای صفحه و کارت شروع برنگشتند، تنظیمات روی سه‌نقطهٔ کارت نوتبوک است و Plan و Build و کنترل چت و فارسی+انگلیسی پیش‌فرض سر جایشان‌اند. دیدن روی گوشی مالک تست‌نشده است.');
+        'بعلاوهٔ شیشه‌ای ۸۸ پیکسلی و میکروفون بنفش/صورتی و نارنجی دمو و فونت Tahoma برگشتند؛ نوار بالای صفحهٔ اول دموی اولیه با نام Natanail است و کارت شروع برنگشت، تنظیمات روی سه‌نقطهٔ کارت نوتبوک است و Plan و Build و کنترل چت و فارسی+انگلیسی پیش‌فرض سر جایشان‌اند. دیدن روی گوشی مالک تست‌نشده است.');
     }
 
     /* مرحلهٔ ۵۰: کارت جست‌وجو و دکمه‌های صفحه حذف؛ سه‌نقطه روی جلسه و نوتبوک */
@@ -28634,6 +28716,103 @@ async function runSelfTests(){
       if(prevNb51 && notebooks.some(n=>n.id === prevNb51))
         await openNotebook(prevNb51);
       else closeNotebook();
+    }
+
+    /* مرحلهٔ ۵۲: صفحهٔ اول دقیقاً دموی اولیه است و نامش Natanail است؛
+       نوار شیشه‌ای بالا، کارت بزرگ با برچسب NATANAIL و آیکن مربع گرد
+       راست، بعلاوهٔ گرد پایین-چپ و سه‌نقطهٔ کارت جدا از ⋮ بالای صفحه. */
+    {
+      const prevNb52 = curNb && curNb.id;
+      const prevSearchOpen52 = homeSearchOpen;
+      if(curNb) closeNotebook();
+      const nb52 = {id:uid(), title:'خودآزمایی صفحهٔ اول '+stamp,
+        subject:'صفحهٔ اول', type:'class', asrLang:DEFAULT_ASR_KEY,
+        createdAt:Date.now(), updatedAt:Date.now()};
+      tempIds.push(nb52.id); await put('notebooks', nb52);
+      await loadNotebooks();
+      const wait52 = async fn=>{
+        for(let i=0;i<40;i++){ if(fn()) return true;
+          await new Promise(r=>setTimeout(r,100)); }
+        return fn();
+      };
+      const card52 = ()=>document.querySelector(
+        '.nb-card[data-open="'+nb52.id+'"]');
+      await wait52(()=>!!card52());
+      const bar52 = document.querySelector('.home-topbar');
+      const brand52 = document.querySelector('.home-brand');
+      const tag52 = card52() && card52().querySelector('.nb-tag');
+      const icon52 = card52() && card52().querySelector('.nb-icon');
+      const title52 = card52() && card52().querySelector('.nb-title');
+      const meta52 = card52() && card52().querySelector('.nb-meta');
+      const searchRect52 = $('homeSearchBtn').getBoundingClientRect();
+      const brandRect52 = brand52 ? brand52.getBoundingClientRect() : null;
+      const topMenuRect52 = $('homeMenuBtn').getBoundingClientRect();
+      const fabRect52 = $('addBtn').getBoundingClientRect();
+      const staticHome52 = (bar52 ? bar52.textContent : '') +
+        (card52() ? card52().textContent : '');
+      t('مرحلهٔ ۵۲: نوار شیشه‌ای بالا ☰ چپ، Natanail وسط و ⋮ راست است و Handout در متن ثابت صفحهٔ اول نیست',
+        !!bar52 && !!brand52 && brand52.textContent.trim() === 'Natanail' &&
+        $('homeSearchBtn').textContent.trim() === '☰' &&
+        $('homeMenuBtn').textContent.trim() === '⋮' &&
+        !!brandRect52 && searchRect52.right <= brandRect52.left + 1 &&
+        topMenuRect52.left >= brandRect52.right - 1 &&
+        getComputedStyle(bar52).backdropFilter.includes('blur') &&
+        parseFloat(getComputedStyle(bar52).height) >= 70 &&
+        !staticHome52.includes('Handout') &&
+        !staticHome52.includes('HANDOUT') &&
+        fabRect52.left < window.innerWidth / 2 &&
+        fabRect52.bottom > window.innerHeight - 170 &&
+        parseFloat(getComputedStyle($('addBtn')).width) >= 80,
+        'نوار بالای صفحهٔ اول مثل دموی اولیه است، فقط به‌جای نام قبلی Natanail نوشته شده و در متن ثابت نوار و کارت، Handout و HANDOUT نیست؛ بعلاوهٔ گرد بزرگ پایین-چپ صفحه است. دیدن روی گوشی مالک تست‌نشده است.');
+      t('مرحلهٔ ۵۲: کارت بزرگ نوتبوک برچسب نارنجی NATANAIL، عنوان، درس و تاریخ و آیکن مربع گرد راست دارد',
+        !!card52() && !!tag52 && tag52.textContent.trim() === 'NATANAIL' &&
+        getComputedStyle(tag52).color === 'rgb(255, 193, 141)' &&
+        !!title52 && title52.textContent === nb52.title &&
+        !!meta52 && meta52.textContent.includes(nb52.subject) &&
+        meta52.textContent.includes('▦') &&
+        !!icon52 && icon52.textContent.trim() === '▤' &&
+        icon52.getBoundingClientRect().left > title52.getBoundingClientRect().left &&
+        parseFloat(getComputedStyle(icon52).borderTopLeftRadius) >= 18 &&
+        parseFloat(getComputedStyle(card52()).minHeight) >= 130,
+        'کارت نوتبوک مثل دموی اولیه است: برچسب کوچک نارنجی NATANAIL بالا، عنوان نوتبوک، درس و تاریخ پایین و آیکن مربع گرد در راست کارت.');
+
+      $('searchInput').value = '';
+      $('homeSearchBtn').click();
+      const searchOpen52 = homeSearchOpen && !$('searchInput').hidden &&
+        $('homeSearchBtn').getAttribute('aria-expanded') === 'true';
+      $('homeSearchBtn').click();
+      const searchClosed52 = !homeSearchOpen && $('searchInput').hidden;
+      const labels52 = ()=>[...document.querySelectorAll(
+        '#cardMenu .card-menu-item')].map(b=>b.textContent.trim());
+      $('homeMenuBtn').click();
+      const topMenu52 = !$('cardMenu').hidden &&
+        JSON.stringify(labels52()) ===
+          JSON.stringify(['⚙ تنظیمات','🔍 جست‌وجو']);
+      const settingsItem52 = [...document.querySelectorAll(
+        '#cardMenu .card-menu-item')]
+        .find(b=>b.textContent.trim() === '⚙ تنظیمات');
+      if(settingsItem52) settingsItem52.click();
+      const topSettings52 = $('accountScrim').classList.contains('show');
+      $('accountScrim').classList.remove('show');
+      const cardMenuBtn52 = card52() &&
+        card52().querySelector('.nb-menu-btn');
+      let cardMenu52 = false;
+      if(cardMenuBtn52 && cardMenuBtn52 !== $('homeMenuBtn')){
+        cardMenuBtn52.click();
+        cardMenu52 = !$('cardMenu').hidden &&
+          JSON.stringify(labels52()) === JSON.stringify(
+            ['⚙ تنظیمات','✎ ویرایش','⬇ خروجی','حذف نوتبوک']);
+        closeCardMenu();
+      }
+      t('مرحلهٔ ۵۲: ☰ جست‌وجو را باز می‌کند، ⋮ بالای صفحه تنظیمات است و سه‌نقطهٔ روی کارت جدا ماند',
+        searchOpen52 && searchClosed52 && topMenu52 && topSettings52 &&
+        cardMenu52,
+        'زدن ☰ کادر جست‌وجوی خانه را آورد و دوباره بستنش آن را پنهان کرد؛ ⋮ بالای صفحه تنظیمات و جست‌وجو را دارد و تنظیمات از آن باز شد؛ سه‌نقطهٔ روی خود کارت نوتبوک همچنان تنظیمات، ویرایش، خروجی و حذف همان نوتبوک را می‌آورد و با ⋮ بالا یکی نیست. لمس واقعی روی گوشی مالک تست‌نشده است.');
+      await deleteNotebookCascade(nb52.id);
+      await loadNotebooks();
+      if(prevSearchOpen52) setHomeSearch(true);
+      if(prevNb52 && notebooks.some(n=>n.id === prevNb52))
+        await openNotebook(prevNb52);
     }
 
     /* ۸) کارایی با دادهٔ بزرگ */
