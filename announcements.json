@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "latestVersion": "3.44.0",
+  "updateUrl": "https://t.me/natanail_ohdm",
+  "announcements": [
+    {
+      "id": "welcome-1",
+      "title": "به Handout خوش آمدید",
+      "body": "آپدیت‌های جدید و خبرهای مهم همین‌جا داخل اپ به شما می‌رسد. استفاده از اپ به عضویت کانال ربطی ندارد.",
+      "date": "2026-12-31",
+      "expiresAt": "2027-12-31",
+      "link": "https://t.me/natanail_ohdm",
+      "linkLabel": "کانال تلگرام"
+    }
+  ]
+}
